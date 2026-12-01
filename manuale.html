@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manuale di game-plan</title>
+<style>
+/* Layout: indice a sinistra che resta fermo, testo a destra in una colonna stretta e
+   leggibile. Su telefono l'indice va in cima. Nessuna richiesta esterna: funziona
+   senza internet, con un doppio clic. Stessi colori della dashboard della skill. */
+:root {
+  --bg: #eef2f6;
+  --surface: #fbfcfd;
+  --surface-2: #f1f4f8;
+  --ink: #0e1a2b;
+  --ink-2: #43536a;
+  --muted: #5f6e80;
+  --line: #d3dbe5;
+  --haiku: #2a78d6;
+  --sonnet: #eb6834;
+  --opus: #1baf7a;
+  --good: #0a7d0a;
+  --warn-bg: #fff4d6;
+  --warn-line: #e0b84a;
+  --kid-bg: #e6f1fb;
+  --kid-line: #9cc4ea;
+  --code-bg: #e7ecf2;
+  --font-display: Bahnschrift, "DIN Alternate", "Avenir Next Condensed", "Trebuchet MS", system-ui, sans-serif;
+  --font-body: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b1017;
+    --surface: #141b25;
+    --surface-2: #1a2330;
+    --ink: #e9eef4;
+    --ink-2: #b7c2cf;
+    --muted: #8a97a7;
+    --line: #2a3646;
+    --haiku: #3987e5;
+    --sonnet: #d95926;
+    --opus: #199e70;
+    --good: #37c237;
+    --warn-bg: #2e2812;
+    --warn-line: #8c7424;
+    --kid-bg: #132437;
+    --kid-line: #2c5480;
+    --code-bg: #1f2a38;
+    color-scheme: dark;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 17px/1.6 var(--font-body);
+  -webkit-text-size-adjust: 100%;
+}
+a { color: inherit; text-underline-offset: 3px; }
+a:focus-visible, summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 3px; }
+h1, h2, h3 { font-family: var(--font-display); letter-spacing: .01em; text-wrap: balance; line-height: 1.2; }
+h1 { font-size: clamp(2rem, 5vw, 2.8rem); margin: 6px 0 0; }
+h2 { font-size: 1.6rem; margin: 0 0 14px; padding-top: 8px; }
+h3 { font-size: 1.15rem; margin: 26px 0 8px; }
+p { margin: 0 0 12px; max-width: 68ch; }
+ul, ol { margin: 0 0 12px; padding-left: 22px; max-width: 68ch; }
+li { margin-bottom: 6px; }
+code, kbd, pre { font-family: var(--font-mono); font-size: .9em; }
+code { background: var(--code-bg); padding: 1px 6px; border-radius: 4px; overflow-wrap: anywhere; }
+kbd {
+  background: var(--surface); border: 1px solid var(--line); border-bottom-width: 2px;
+  padding: 0 6px; border-radius: 4px; white-space: nowrap;
+}
+pre {
+  background: var(--code-bg); padding: 12px 14px; border-radius: 6px; overflow-x: auto;
+  margin: 0 0 14px; line-height: 1.45; max-width: 100%;
+}
+pre code { background: none; padding: 0; overflow-wrap: normal; }
+
+.page {
+  max-width: 1160px; margin-inline: auto;
+  padding: 20px max(16px, env(safe-area-inset-right, 0px)) 64px max(16px, env(safe-area-inset-left, 0px));
+  display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 28px; align-items: start;
+}
+.toc {
+  position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 16px;
+  font-size: .92rem;
+}
+.toc strong { display: block; font-family: var(--font-display); font-size: 1rem; margin-bottom: 8px; }
+.toc .part {
+  font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--muted); margin: 14px 0 6px;
+}
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc li { margin: 0; }
+.toc a { display: block; padding: 4px 6px; border-radius: 4px; text-decoration: none; color: var(--ink-2); }
+.toc a:hover { background: var(--surface-2); color: var(--ink); }
+main { min-width: 0; display: grid; gap: 20px; }
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  padding: 26px 28px; min-width: 0;
+}
+.eyebrow {
+  font-size: .75rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+}
+.lead { font-size: 1.12rem; color: var(--ink-2); margin-top: 12px; }
+.meta { color: var(--muted); font-size: .9rem; margin: 0; }
+.part-title {
+  font-family: var(--font-display); font-size: .95rem; font-weight: 700; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--muted); margin: 14px 0 0; padding-left: 2px;
+}
+
+/* Riquadri */
+.kid, .note {
+  border-radius: 6px; padding: 14px 16px; margin: 0 0 14px; max-width: 72ch;
+  border: 1px solid var(--kid-line); background: var(--kid-bg);
+}
+.note { border-color: var(--warn-line); background: var(--warn-bg); }
+.kid > :last-child, .note > :last-child { margin-bottom: 0; }
+.kid b:first-child, .note b:first-child { font-family: var(--font-display); }
+
+/* Tabelle */
+.table-wrap { overflow-x: auto; margin: 0 0 14px; }
+table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-display); font-size: .85rem; letter-spacing: .04em; color: var(--ink-2); white-space: nowrap; }
+tbody tr:last-child td { border-bottom: 0; }
+td code { white-space: nowrap; }
+.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Le sette fasi: l'ordine è un'informazione vera, quindi sono numerate */
+.steps { list-style: none; margin: 0 0 14px; padding: 0; counter-reset: step; max-width: 76ch; }
+.steps li {
+  counter-increment: step; position: relative; margin: 0; padding: 0 0 18px 52px;
+}
+.steps li::before {
+  content: counter(step); position: absolute; left: 0; top: 0;
+  width: 34px; height: 34px; display: grid; place-items: center;
+  font: 700 1rem/1 var(--font-display);
+  border: 2px solid var(--ink); border-radius: 4px; background: var(--surface);
+}
+.steps li::after {
+  content: ""; position: absolute; left: 16px; top: 34px; bottom: 0; width: 2px; background: var(--line);
+}
+.steps li:last-child { padding-bottom: 0; }
+.steps li:last-child::after { display: none; }
+.steps b { font-family: var(--font-display); font-size: 1.05rem; }
+.steps p { margin: 2px 0 0; color: var(--ink-2); }
+.ok {
+  display: inline-block; margin-left: 8px; padding: 0 8px; border-radius: 999px;
+  font: 700 .72rem/1.7 var(--font-body); letter-spacing: .04em;
+  border: 1px solid var(--good); color: var(--good); vertical-align: middle; white-space: nowrap;
+}
+
+/* La squadra */
+.team { list-style: none; padding: 0; margin: 0 0 14px; display: grid; gap: 12px; max-width: 76ch; }
+.team li { display: grid; grid-template-columns: 30px minmax(0, 1fr); column-gap: 12px; margin: 0; }
+.team svg { width: 26px; height: 26px; margin-top: 2px; }
+.team b { font-family: var(--font-display); font-size: 1.05rem; }
+.team span { color: var(--ink-2); }
+.g-haiku { fill: var(--haiku); } .g-sonnet { fill: var(--sonnet); } .g-opus { fill: var(--opus); }
+
+details { border-top: 1px solid var(--line); padding: 12px 0; max-width: 76ch; }
+details:last-of-type { border-bottom: 1px solid var(--line); }
+summary { cursor: pointer; font-weight: 700; }
+details > :not(summary) { margin-top: 10px; }
+details > :last-child { margin-bottom: 0; }
+
+@media (max-width: 900px) {
+  .page { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .toc { position: static; max-height: none; }
+  .card { padding: 20px 18px; }
+  body { font-size: 16px; }
+  /* Su schermi stretti la prima colonna resta leggibile e la tabella scorre di lato. */
+  th { white-space: normal; }
+  th:first-child, td:first-child { min-width: 9.5rem; }
+  td code { white-space: normal; }
+}
+@media print {
+  body { background: #fff; color: #000; font-size: 11pt; }
+  .page { display: block; padding: 0; max-width: none; }
+  .toc { display: none; }
+  .card { border: 0; padding: 0 0 12pt; background: #fff; break-inside: auto; }
+  h2 { break-after: avoid; }
+  pre, .kid, .note, table { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<nav class="toc" aria-label="Indice">
+  <strong>Manuale di game-plan</strong>
+  <div class="part">Per chi crea il gioco</div>
+  <ol>
+    <li><a href="#cosa">Che cos'è</a></li>
+    <li><a href="#inizio">Come si comincia</a></li>
+    <li><a href="#fasi">Le sette fasi</a></li>
+    <li><a href="#squadra">La squadra</a></li>
+    <li><a href="#dashboard">La dashboard</a></li>
+    <li><a href="#costruzione">Mentre il gioco si costruisce</a></li>
+    <li><a href="#comandi">Comandi e frasi utili</a></li>
+    <li><a href="#apprendista">L'apprendista</a></li>
+  </ol>
+  <div class="part">Per l'adulto</div>
+  <ol>
+    <li><a href="#installazione">Installazione</a></li>
+    <li><a href="#adulto">Quando serve un adulto</a></li>
+    <li><a href="#costi">Tempi e costi</a></li>
+    <li><a href="#file">I file che crea</a></li>
+    <li><a href="#problemi">Problemi e soluzioni</a></li>
+    <li><a href="#script">Gli strumenti inclusi</a></li>
+    <li><a href="#personalizzare">Personalizzarla</a></li>
+    <li><a href="#limiti">Limiti noti</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<header class="card">
+  <div class="eyebrow">Skill per Claude Code</div>
+  <h1>Manuale di game-plan</h1>
+  <p class="lead">Dall'idea di un gioco per browser a un piano approvato, una dashboard che mostra l'avanzamento e un gioco finito, lavorando con uno sviluppatore di circa dodici anni.</p>
+  <p class="meta">Aggiornato al 1 dicembre 2026 · pagina della dashboard versione 3 · funziona senza internet</p>
+</header>
+
+<p class="part-title">Parte 1 · Per chi crea il gioco</p>
+
+<section class="card" id="cosa">
+  <h2>Che cos'è</h2>
+  <p>game-plan è un aiuto per Claude Code. Tu sei il regista: l'idea e le scelte sono tue. Claude fa da studio intorno a te: ti fa domande, cerca gli attrezzi giusti, scrive un piano e poi coordina gli aiutanti che scrivono il codice.</p>
+  <p>Due regole valgono sempre insieme:</p>
+  <ul>
+    <li><b>Con te parla semplice.</b> Frasi corte, parole chiare, quello che succede sullo schermo.</li>
+    <li><b>Il codice è da professionisti.</b> Ordinato, controllato da test automatici, salvato a ogni passo.</li>
+  </ul>
+  <div class="kid">
+    <p><b>In breve.</b> Tu dici che gioco vuoi. Claude ti fa qualche domanda, ti mostra un piano a tappe e, quando dici di sì, lo costruisce una missione alla volta. Una pagina colorata ti mostra sempre a che punto siete.</p>
+  </div>
+</section>
+
+<section class="card" id="inizio">
+  <h2>Come si comincia</h2>
+  <ol>
+    <li>Crea una cartella vuota per il gioco, per esempio <code>il-mio-gioco</code>.</li>
+    <li>Apri Claude Code in quella cartella.</li>
+    <li>Se puoi, attiva la <b>modalità plan</b>. Non è obbligatorio: la skill prova a entrarci da sola.</li>
+    <li>Scrivi la tua idea dopo il comando:</li>
+  </ol>
+  <pre><code>/game-plan voglio fare un gioco dove una navicella schiva le meteore</code></pre>
+  <p>Funziona anche senza comando: se racconti un'idea di gioco, la skill parte da sola.</p>
+  <div class="kid">
+    <p><b>Non serve un'idea perfetta.</b> Bastano una o due frasi. Le cose che mancano te le chiede Claude, e quello che non sai lo può decidere lui: c'è sempre la risposta "Scegli tu".</p>
+  </div>
+</section>
+
+<section class="card" id="fasi">
+  <h2>Le sette fasi</h2>
+  <p>Il lavoro segue sempre lo stesso ordine. In tre punti Claude si ferma e aspetta il tuo sì: un'idea sbagliata scoperta lì costa una frase, scoperta nel codice costa una tappa intera.</p>
+  <ol class="steps">
+    <li><b>Capire l'idea</b>
+      <p>Al massimo otto domande sul gioco, mai sulla tecnologia: cosa fa il giocatore, come si vede, come si vince, cosa lo rende tuo. Ogni domanda ha delle scelte già pronte e "Scegli tu".</p></li>
+    <li><b>Dire cosa dà per scontato</b> <span class="ok">ASPETTA IL TUO SÌ</span>
+      <p>Un elenco di decisioni che Claude ha preso per te, ognuna con il perché e con cosa cambia se non sei d'accordo. Per esempio: "Penso che si giochi con la tastiera".</p></li>
+    <li><b>Cercare gli attrezzi</b> <span class="ok">ASPETTA IL TUO SÌ</span>
+      <p>Claude controlla su internet quali librerie esistono oggi, quanto sono aggiornate e se funzionano su questo computer. Ti propone una scelta con il motivo, e un'alternativa.</p></li>
+    <li><b>Scrivere il piano</b>
+      <p>Da tre a sei tappe. Ogni tappa finisce con qualcosa che puoi giocare o vedere. Ogni missione dice chi la fa, con quanto impegno, e come capisci che funziona.</p></li>
+    <li><b>Approvazione</b> <span class="ok">ASPETTA IL TUO SÌ</span>
+      <p>Leggi il piano e lo approvi, oppure chiedi di cambiarlo. Prima del tuo sì non viene scritto niente nella cartella del gioco.</p></li>
+    <li><b>Preparare progetto e dashboard</b>
+      <p>Nasce la cartella <code>game-plan</code> con il piano e la pagina dei progressi. Da questo momento ogni passo viene salvato.</p></li>
+    <li><b>Costruire, una missione alla volta</b>
+      <p>Un aiutante costruisce, Claude controlla il risultato davvero (non si fida della parola), poi ti dice cosa c'è di nuovo e come provarlo.</p></li>
+  </ol>
+
+  <h3>Come leggere il piano</h3>
+  <p>Il piano ha due parti. La prima è per te e si legge dall'inizio alla fine senza aiuto. La seconda, la <b>scheda tecnica</b>, è per l'adulto e per gli aiutanti che scrivono il codice.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Nella tabella di una tappa</th><th>Che cosa vuol dire</th></tr></thead>
+      <tbody>
+        <tr><td>N.</td><td>Il nome corto della missione, per esempio <code>T2.3</code>: tappa 2, missione 3.</td></tr>
+        <tr><td>Cosa facciamo</td><td>La missione, detta con parole semplici.</td></tr>
+        <tr><td>Chi</td><td>L'aiutante scelto: Haiku, Sonnet o Opus.</td></tr>
+        <tr><td>Impegno</td><td>Quanto a lungo ci pensa prima di fare.</td></tr>
+        <tr><td>Perché questo aiutante</td><td>Una frase che spiega la scelta.</td></tr>
+        <tr><td>Fatta quando</td><td>Quello che vedrai sullo schermo quando funziona.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card" id="squadra">
+  <h2>La squadra</h2>
+  <p>Tre aiutanti scrivono il codice. A ogni missione va quello giusto: chiamare sempre il più potente è come chiamare un architetto per appendere un quadro. Funziona, ma aspetti di più e sprechi energie.</p>
+  <ul class="team">
+    <li>
+      <svg viewBox="0 0 16 16" class="g-haiku" aria-hidden="true"><path d="M9.6 1 3 9.2h4.1L6 15l6.9-8.4H8.7z"/></svg>
+      <div><b>Haiku</b>, il più veloce<br><span>Fa i lavori piccoli e chiari: numeri da regolare, scritte, elenchi. Di solito finisce in meno di un minuto.</span></div>
+    </li>
+    <li>
+      <svg viewBox="0 0 16 16" class="g-sonnet" aria-hidden="true"><path d="M1 3h6v4H1zM9 3h6v4H9zM5 9h6v4H5z"/></svg>
+      <div><b>Sonnet</b>, il costruttore<br><span>Fa la maggior parte del gioco: comandi, menu, nemici, punti. Ci mette da due a sette minuti.</span></div>
+    </li>
+    <li>
+      <svg viewBox="0 0 16 16" class="g-opus" aria-hidden="true"><path d="M8 1l1.9 5.1L15 8l-5.1 1.9L8 15l-1.9-5.1L1 8l5.1-1.9z"/></svg>
+      <div><b>Opus</b>, il più riflessivo<br><span>Lo chiamiamo per le parti difficili e per rileggere il lavoro degli altri. Ci mette da quattro a dodici minuti.</span></div>
+    </li>
+  </ul>
+  <p><b>L'impegno</b> è quanto a lungo ci pensano prima di fare: basso, medio, alto, altissimo, massimo. Più impegno vuol dire più attenzione, ma anche più attesa.</p>
+
+  <h3>Come viene scelto l'aiutante</h3>
+  <p>Per ogni missione Claude si fa tre domande, e dà a ognuna un voto da 0 a 2: è già deciso cosa fare? Quanto è difficile pensarci? Cosa si rompe se viene sbagliata di poco? Poi somma.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Tipo di missione</th><th>Chi</th><th>Impegno</th></tr></thead>
+      <tbody>
+        <tr><td>Piccola e chiara: numeri, testi, elenchi</td><td>Haiku</td><td>basso</td></tr>
+        <tr><td>Una parte normale del gioco: comandi, menu, suoni, un livello</td><td>Sonnet</td><td>medio</td></tr>
+        <tr><td>Tocca tanti file, oppure è difficile da controllare a occhio</td><td>Sonnet</td><td>alto</td></tr>
+        <tr><td>Le fondamenta, la fisica, la telecamera 3D, la velocità, i bug misteriosi</td><td>Opus</td><td>alto</td></tr>
+        <tr><td>La revisione alla fine di una tappa</td><td>Opus o Sonnet</td><td>alto</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Se una missione non riesce, Claude non insiste alla cieca. Prima riscrive meglio le istruzioni, poi alza l'impegno, poi passa a un aiutante più forte. Ogni cambio resta scritto nella dashboard.</p>
+</section>
+
+<section class="card" id="dashboard">
+  <h2>La dashboard</h2>
+  <p>È la pagina che mostra a che punto è il gioco. Sta nella cartella del gioco, dentro <code>game-plan</code>, e si chiama <code>dashboard.html</code>.</p>
+  <ul>
+    <li><b>Per aprirla</b> fai doppio clic sul file. Funziona senza internet.</li>
+    <li><b>Si aggiorna da sola</b> ogni pochi secondi, finché resta aperta.</li>
+    <li><b>Dal telefono</b>: se chiedi un link, Claude può pubblicarla come pagina privata su claude.ai e aggiornarla alla fine di ogni tappa.</li>
+  </ul>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Sezione</th><th>Cosa mostra</th></tr></thead>
+      <tbody>
+        <tr><td>In alto</td><td>Il titolo del gioco e una barra con un quadretto per ogni missione. I quadretti verdi sono le missioni fatte.</td></tr>
+        <tr><td>Adesso</td><td>La missione in corso, chi la sta facendo e cosa succede dopo.</td></tr>
+        <tr><td>Le tappe</td><td>Il percorso. Clicca una tappa per vedere le missioni, e una missione per leggere perché è stato scelto quell'aiutante.</td></tr>
+        <tr><td>La squadra</td><td>Quante missioni ha ogni aiutante.</td></tr>
+        <tr><td>Tempo e token</td><td>Quanto hanno lavorato finora gli aiutanti, e una stima di quanto manca per finire la tappa e tutto il gioco.</td></tr>
+        <tr><td>Gli attrezzi</td><td>Le librerie scelte, con il motivo.</td></tr>
+        <tr><td>Cosa abbiamo deciso</td><td>Le decisioni prese all'inizio, con il perché.</td></tr>
+        <tr><td>Serve un adulto</td><td>Le cose che aspettano il sì di un adulto.</td></tr>
+        <tr><td>Cose che hai scoperto</td><td>Le idee nuove imparate strada facendo (solo con l'apprendista acceso).</td></tr>
+        <tr><td>Un giorno, magari</td><td>Le idee messe da parte per una prossima versione.</td></tr>
+        <tr><td>Diario</td><td>Cosa è successo, giorno per giorno.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card" id="costruzione">
+  <h2>Mentre il gioco si costruisce</h2>
+  <p>Per ogni missione succedono sempre le stesse cinque cose:</p>
+  <ol>
+    <li><b>Parte.</b> Claude ti dice cosa comincia e chi lo fa.</li>
+    <li><b>Un aiutante costruisce.</b> È il momento dell'attesa: da meno di un minuto a una decina di minuti.</li>
+    <li><b>Claude controlla.</b> Fa girare i test, apre il gioco, preme i tasti e guarda cosa succede davvero.</li>
+    <li><b>Se non va, si riprova.</b> E te lo dice, senza nasconderlo.</li>
+    <li><b>Resoconto.</b> Cosa c'è di nuovo, come provarlo, cosa viene dopo.</li>
+  </ol>
+  <div class="kid">
+    <p><b>Per aprire il gioco</b> non fare doppio clic su <code>index.html</code>: vedresti solo il titolo. Fai doppio clic sul file di avvio (su Windows <code>avvia-gioco.cmd</code>), oppure chiedi a Claude "fammi provare il gioco".</p>
+  </div>
+  <div class="kid">
+    <p><b>Mentre aspetti</b> puoi giocare a quello che già funziona. Se ti viene un'idea nuova, dilla: Claude la aggiunge al piano oppure la mette in "Un giorno, magari", così non si perde.</p>
+  </div>
+  <h3>Le revisioni</h3>
+  <p>Alla fine di ogni tappa un aiutante rilegge tutto il codice con occhi nuovi. Corregge i difetti piccoli e propone i miglioramenti più grandi. Claude decide con te cosa farne: una missione in più, una modifica a una missione futura, oppure "più avanti".</p>
+  <h3>Cambiare idea</h3>
+  <p>Si può sempre. Dillo con parole tue: "voglio aggiungere un boss", "preferisco tre vite". Claude ti fa una o due domande, aggiorna piano e dashboard, e ti chiede conferma prima di costruire.</p>
+</section>
+
+<section class="card" id="comandi">
+  <h2>Comandi e frasi utili</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Scrivi</th><th>Succede</th></tr></thead>
+      <tbody>
+        <tr><td><code>/game-plan</code> seguito dall'idea</td><td>Comincia un piano nuovo.</td></tr>
+        <tr><td><code>/game-plan</code> oppure <code>/game-plan continua</code></td><td>Riprende dal punto in cui eravate.</td></tr>
+        <tr><td><code>/game-plan stato</code></td><td>Ti dice a che punto siete e apre la dashboard.</td></tr>
+        <tr><td><code>/game-plan apprendista off</code></td><td>Spegne spiegazioni e sfide.</td></tr>
+        <tr><td><code>/game-plan apprendista on</code></td><td>Le riaccende.</td></tr>
+        <tr><td>"A che punto siamo?"</td><td>Come <code>stato</code>.</td></tr>
+        <tr><td>"Voglio aggiungere…"</td><td>Cambia il piano, dopo la tua conferma.</td></tr>
+        <tr><td>"Spiegamelo da esperti"</td><td>Claude spiega la stessa cosa con più dettagli.</td></tr>
+        <tr><td>"Cambia il titolo in…"</td><td>Cambia il nome del gioco, quando vuoi.</td></tr>
+        <tr><td>"Scegli tu"</td><td>Decide Claude, e ti dice perché.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card" id="apprendista">
+  <h2>L'apprendista</h2>
+  <p>È il modo "imparo mentre costruisco". Si accende e si spegne quando vuoi, e non cambia la qualità del codice.</p>
+  <ul>
+    <li><b>Acceso.</b> Dopo una missione che introduce un'idea nuova arriva una scheda di quattro righe: cosa hai scoperto, cos'è, dove si trova nel codice. A volte c'è anche una sfida facoltativa: cambiare un numero nel file <code>config.js</code> e vedere cosa succede.</li>
+    <li><b>Spento.</b> Niente schede e niente sfide. Restano i resoconti brevi, perché il regista sei sempre tu.</li>
+  </ul>
+  <div class="kid">
+    <p><b>Una sfida è sempre sicura.</b> Si cambia un numero, un colore o una scritta. Se qualcosa si rompe, Claude ti aiuta a tornare indietro: ogni missione è salvata.</p>
+  </div>
+</section>
+
+<p class="part-title">Parte 2 · Per l'adulto</p>
+
+<section class="card" id="installazione">
+  <h2>Installazione</h2>
+  <ol>
+    <li>Estrai lo zip nella cartella delle skill di Claude Code, in modo che esista il file <code>game-plan/SKILL.md</code> al suo interno:
+      <ul>
+        <li>Windows: <code>%USERPROFILE%\.claude\skills\</code></li>
+        <li>macOS e Linux: <code>~/.claude/skills/</code></li>
+      </ul>
+    </li>
+    <li>Apri una nuova sessione di Claude Code: la skill compare come <code>/game-plan</code>.</li>
+  </ol>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Serve</th><th>Perché</th><th>Obbligatorio</th></tr></thead>
+      <tbody>
+        <tr><td>Claude Code (app desktop o terminale)</td><td>È dove gira la skill.</td><td>Sì</td></tr>
+        <tr><td>Node.js</td><td>Fa girare gli strumenti di controllo e la maggior parte dei giochi.</td><td>Consigliato</td></tr>
+        <tr><td>git</td><td>Salva ogni missione: è il tasto "annulla" del progetto.</td><td>Consigliato</td></tr>
+        <tr><td>Connessione a internet</td><td>Per la ricerca degli attrezzi e per scaricare le librerie.</td><td>Solo in quei momenti</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Senza Node.js la skill può comunque fare le domande, scrivere il piano e mostrare la dashboard. Per costruire e provare il gioco serve però installarlo: è una delle cose per cui chiede un adulto.</p>
+</section>
+
+<section class="card" id="adulto">
+  <h2>Quando serve un adulto</h2>
+  <p>La skill si ferma e chiede un adulto prima di:</p>
+  <ul>
+    <li>installare programmi sul computer (Node.js, git, un editor, il browser che uno strumento di test vuole scaricare);</li>
+    <li>scaricare le librerie del progetto. È una voce unica del piano, approvata una volta insieme al piano; una libreria non prevista richiede un nuovo sì;</li>
+    <li>creare un account, pubblicare il gioco o una pagina online, spendere soldi;</li>
+    <li>aggiungere funzioni online o multiplayer;</li>
+    <li>scaricare immagini o suoni da un sito non ancora usato nel progetto.</li>
+  </ul>
+  <p>Queste voci compaiono nel piano e nella dashboard, sezione "Serve un adulto", appena sono prevedibili.</p>
+  <h3>Riservatezza e sicurezza</h3>
+  <ul>
+    <li>Al ragazzo viene chiesto <b>solo un soprannome</b>. Niente cognome, scuola, indirizzo, foto o account, né in chat né nei file.</li>
+    <li>I giochi prodotti non contengono pubblicità, tracciamenti o chiamate di rete durante il gioco, e non raccolgono dati.</li>
+    <li>Se una funzione di sicurezza del computer blocca uno strumento, la skill <b>non la aggira mai</b>: passa all'alternativa prevista nel piano e lo segnala.</li>
+    <li>Per pubblicare servono account con età minima. Al 1 dicembre 2026: 13 anni su GitHub e Netlify; su itch.io 13 per usarlo e 18, o il consenso dei genitori, per pubblicare. Si pubblica quindi con l'account di un adulto.</li>
+    <li>Se viene chiesta la copia di un gioco famoso, la skill propone un gioco originale dello stesso genere.</li>
+  </ul>
+</section>
+
+<section class="card" id="costi">
+  <h2>Tempi e costi</h2>
+  <p>Numeri misurati su due prove reali del 1 dicembre 2026. Contano solo il lavoro degli aiutanti; a questi si aggiunge quello della sessione principale, che scrive le istruzioni, controlla ogni risultato e aggiorna la dashboard.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Prova</th><th>Missioni</th><th>Tempo degli aiutanti</th><th>Token degli aiutanti</th><th>Test</th></tr></thead>
+      <tbody>
+        <tr><td>Gioco 2D completo, senza librerie ("Meteore e Stelle")</td><td class="num">11</td><td class="num">circa 42 min</td><td class="num">circa 1,5 milioni</td><td class="num">158</td></tr>
+        <tr><td>Prima tappa di un gioco 3D con Three.js, Rapier e Vite ("Biglia tra i Ghiacci")</td><td class="num">5</td><td class="num">circa 32 min</td><td class="num">circa 0,8 milioni</td><td class="num">81</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Aiutante</th><th>Durata tipica di una missione</th><th>Token tipici</th></tr></thead>
+      <tbody>
+        <tr><td>Haiku, impegno basso</td><td class="num">meno di 1 min</td><td class="num">circa 0,1 milioni</td></tr>
+        <tr><td>Sonnet, impegno medio o alto</td><td class="num">2–7 min</td><td class="num">0,10–0,17 milioni</td></tr>
+        <tr><td>Opus, impegno alto</td><td class="num">4–12 min</td><td class="num">0,16–0,23 milioni</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>La previsione</h3>
+  <p>Non serve fare i conti a mano. La skill prevede tempo e token in tre momenti:</p>
+  <ul>
+    <li><b>Nel piano, prima dell'approvazione.</b> La sezione "Quanto lavoro è" dice quanto lavoreranno gli aiutanti per tutto il gioco, e quanti token serviranno. Così il sì è un sì informato.</li>
+    <li><b>All'inizio di ogni tappa.</b> Claude dice in una riga quanto ci si aspetta per quella tappa: è il momento per decidere se partire adesso o un altro giorno.</li>
+    <li><b>Nella dashboard, sempre.</b> Il riquadro "Tempo e token" mostra quanto è stato speso finora (misurato davvero, missione per missione) e quanto manca per finire la tappa e tutto il gioco.</li>
+  </ul>
+  <p>La stima è sempre una forbice, per esempio "circa 19–44 minuti, circa 0,6–0,9 milioni di token". All'inizio usa i valori tipici della tabella qui sopra. Quando un progetto ha tre missioni misurate per un aiutante, la previsione per quell'aiutante usa i tempi del progetto stesso, e diventa più precisa man mano che il gioco cresce.</p>
+  <div class="note">
+    <p><b>Sono ordini di grandezza.</b> Vengono da due giochi piccoli su un solo computer. Un gioco più grande, o con più errori da correggere, costa di più. Ogni aiutante ha un costo fisso di avvio: per questo le modifiche minuscole le fa la sessione principale, senza delegarle.</p>
+  </div>
+</section>
+
+<section class="card" id="file">
+  <h2>I file che crea</h2>
+  <p>Dopo l'approvazione del piano, nella cartella del gioco compaiono:</p>
+  <pre><code>il-mio-gioco/
+├── CLAUDE.md              regole del progetto, lette da ogni sessione futura
+└── game-plan/
+    ├── PLAN.md            il piano approvato, con la scheda tecnica
+    ├── progress.js        i dati: tappe, missioni, stato, diario
+    └── dashboard.html     la pagina dei progressi</code></pre>
+  <ul>
+    <li><b><code>progress.js</code> è l'unica fonte di verità</b> sull'avanzamento. Lo aggiorna Claude; a mano è meglio non toccarlo, perché un errore di virgola lascia la dashboard vuota.</li>
+    <li><b><code>dashboard.html</code> non cambia mai</b>: cambia solo il file dei dati. Quando esce una versione nuova della skill, Claude sostituisce la pagina senza perdere nulla.</li>
+    <li><b><code>CLAUDE.md</code></b> fa sì che anche una sessione aperta senza la skill parli in modo semplice e rispetti il piano.</li>
+    <li>Se git è disponibile, il progetto diventa un repository locale con <b>un salvataggio per ogni missione</b>. Niente viene mandato online.</li>
+  </ul>
+</section>
+
+<section class="card" id="problemi">
+  <h2>Problemi e soluzioni</h2>
+
+  <details>
+    <summary>La dashboard dice "Non trovo i dati del piano"</summary>
+    <p>La pagina non riesce a leggere <code>progress.js</code>. Le cause sono tre:</p>
+    <ul>
+      <li><b>È aperta in un'anteprima dentro l'app</b> che mostra i file locali come immagine fissa. Aprila con un doppio clic nel browser del computer, oppure chiedi a Claude di "servire la dashboard": userà lo strumento incluso e la troverai all'indirizzo <code>http://localhost:4777/dashboard.html</code>.</li>
+      <li><b>Il file manca</b> o non è nella stessa cartella della pagina.</li>
+      <li><b>Il file contiene un errore</b>. Chiedi a Claude di controllarlo: lo strumento di controllo dice la riga esatta.</li>
+    </ul>
+  </details>
+
+  <details>
+    <summary>La skill non parte, o il comando <code>/game-plan</code> non esiste</summary>
+    <p>Controlla che esista il file <code>game-plan/SKILL.md</code> dentro la cartella delle skill (vedi Installazione) e apri una <b>nuova</b> sessione: le skill vengono lette all'avvio. Se lo zip è stato estratto in una cartella in più (per esempio <code>skills/game-plan/game-plan/</code>), sposta il contenuto di un livello.</p>
+  </details>
+
+  <details>
+    <summary>Uno strumento viene bloccato dal computer</summary>
+    <p>Su Windows, Smart App Control o le regole di un computer scolastico possono rifiutare programmi che non conoscono. La skill prova gli strumenti in una cartella temporanea prima della prima missione. Se uno è bloccato non lo forza: propone un gioco "senza build", che usa solo il browser e Node.js. Non disattivare la protezione per far passare uno strumento.</p>
+  </details>
+
+  <details>
+    <summary>Il gioco non si apre con un doppio clic su <code>index.html</code></summary>
+    <p>È normale: i giochi moderni sono fatti di moduli, e il browser li carica solo da un piccolo server locale. Aprendo il file si vede il titolo e, nei giochi fatti con questa skill, un riquadro che spiega come partire.</p>
+    <ul>
+      <li><b>Il modo più semplice:</b> doppio clic sul file di avvio nella cartella del gioco. Su Windows si chiama <code>avvia-gioco.cmd</code>: fa partire il server e apre il browser da solo. Per fermare il gioco si chiude la finestra che è comparsa.</li>
+      <li><b>Dal terminale:</b> il comando scritto nel <code>README.md</code> del gioco, di solito <code>npm run dev</code>, poi si apre l'indirizzo che compare, per esempio <code>http://localhost:5173</code>.</li>
+    </ul>
+    <p>Il server è raggiungibile solo da questo computer. Se il file di avvio non c'è, chiedi a Claude: "aggiungi un file per avviare il gioco con un doppio clic".</p>
+  </details>
+
+  <details>
+    <summary>"Porta già in uso"</summary>
+    <p>Un altro programma sta usando lo stesso numero. Chiedi a Claude di usare un'altra porta, oppure chiudi il server rimasto aperto da prima.</p>
+  </details>
+
+  <details>
+    <summary>Un controllo fallisce "ogni tanto"</summary>
+    <p>È un errore vero, non sfortuna. Di solito è un test che dipende dal caso o dall'orologio. La skill lo tratta come un difetto a sé: lo corregge direttamente se sono due o tre righe, altrimenti aggiunge una piccola missione con la diagnosi già scritta.</p>
+  </details>
+
+  <details>
+    <summary>Una missione ci mette molto</summary>
+    <p>Una missione Opus ad alto impegno può durare una decina di minuti. Se dopo un quarto d'ora non arriva niente, chiedi "a che punto sei?". Nel frattempo si può giocare a quello che già funziona.</p>
+  </details>
+
+  <details>
+    <summary>Voglio riprendere dopo giorni, o su una sessione nuova</summary>
+    <p>Apri Claude Code nella cartella del gioco e scrivi <code>/game-plan continua</code>. La skill rilegge piano e avanzamento e riparte dalla prima missione non finita. Se una missione è segnata come bloccata, comincia da lì.</p>
+  </details>
+
+  <details>
+    <summary>L'aiutante previsto non è disponibile</summary>
+    <p>Se la sessione non può avviare aiutanti, o non può sceglierne il modello, Claude svolge la missione da solo e ti dice quale modello e quale impegno prevedeva il piano.</p>
+  </details>
+
+  <details>
+    <summary>Il ragazzo chiede qualcosa di troppo grande</summary>
+    <p>Un mondo online con mille giocatori non è un primo gioco. La skill lo dice con gentilezza, propone una versione 1 piccola e giocabile, e scrive il sogno grande in "Un giorno, magari", così resta visibile.</p>
+  </details>
+</section>
+
+<section class="card" id="script">
+  <h2>Gli strumenti inclusi</h2>
+  <p>Nella cartella <code>scripts</code> ci sono quattro piccoli programmi per Node.js. Li usa Claude; conoscerli aiuta a capire cosa sta facendo. Nessuno installa qualcosa.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Strumento</th><th>A cosa serve</th></tr></thead>
+      <tbody>
+        <tr><td><code>check_progress.mjs</code></td><td>Controlla <code>progress.js</code> (errori, campi mancanti, scelte di modello sospette), riassume a che punto è il progetto, quanto è stato speso e quanto manca. Con <code>--forecast</code> prevede un piano dal numero di missioni per aiutante.</td></tr>
+        <tr><td><code>update_progress.mjs</code></td><td>Cambia lo stato di una missione, il modello o l'impegno, il diario, l'apprendista; registra tempo e token di una missione finita; aggiunge missioni e idee "per dopo". Evita di modificare i dati a mano.</td></tr>
+        <tr><td><code>serve_dashboard.mjs</code></td><td>Mostra la dashboard su <code>http://localhost</code>, solo per questo computer, quando un'anteprima non riesce a leggere i file locali.</td></tr>
+        <tr><td><code>npm_facts.mjs</code></td><td>Per ogni libreria legge oggi versione, età, licenza, sito ufficiale, compatibilità con il Node.js installato e la versione da fissare. Solo lettura.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Esempi, con <code>&lt;skill&gt;</code> al posto della cartella della skill:</p>
+  <pre><code>node "&lt;skill&gt;/scripts/check_progress.mjs" game-plan/progress.js
+node "&lt;skill&gt;/scripts/check_progress.mjs" --forecast haiku=2 sonnet=11 opus=6
+node "&lt;skill&gt;/scripts/update_progress.mjs" game-plan/progress.js task T2.1 done --ms 128353 --tokens 125621 --log "Le meteore cadono."
+node "&lt;skill&gt;/scripts/serve_dashboard.mjs" game-plan 4777
+node "&lt;skill&gt;/scripts/npm_facts.mjs" three vite</code></pre>
+</section>
+
+<section class="card" id="personalizzare">
+  <h2>Personalizzarla</h2>
+  <p>La skill è fatta di file di testo. Ognuno governa un aspetto:</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Per cambiare…</th><th>Modifica</th></tr></thead>
+      <tbody>
+        <tr><td>L'ordine del lavoro e i punti di conferma</td><td><code>SKILL.md</code></td></tr>
+        <tr><td>Il tono con cui parla al ragazzo, e il glossario</td><td><code>references/kid-language.md</code></td></tr>
+        <tr><td>Le regole su modello e impegno</td><td><code>references/model-effort-guide.md</code></td></tr>
+        <tr><td>Come cerca e valuta le librerie</td><td><code>references/research-playbook.md</code></td></tr>
+        <tr><td>Il formato del piano, dei dati e delle istruzioni agli aiutanti</td><td><code>references/plan-format.md</code></td></tr>
+        <tr><td>Gli standard di qualità del codice</td><td><code>references/quality-bar.md</code></td></tr>
+        <tr><td>L'aspetto della dashboard</td><td><code>assets/dashboard.html</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul>
+    <li><b>Un'età diversa.</b> Il riferimento ai dodici anni sta in <code>SKILL.md</code> e in <code>kid-language.md</code>.</li>
+    <li><b>Un'altra lingua.</b> La skill risponde nella lingua in cui scrive il ragazzo. La dashboard ha le etichette in italiano e in inglese; per le altre lingue usa quelle inglesi, mentre i testi del piano restano come sono stati scritti.</li>
+    <li><b>La mappa delle librerie</b> in <code>research-playbook.md</code> è una fotografia del 1 dicembre 2026. Invecchia senza danni: la skill verifica comunque tutto sul web a ogni piano.</li>
+    <li><b>Se cambi la pagina della dashboard</b>, aumenta il numero di versione scritto all'inizio del file: i progetti già avviati la riceveranno alla prossima ripresa.</li>
+  </ul>
+</section>
+
+<section class="card" id="limiti">
+  <h2>Limiti noti</h2>
+  <ul>
+    <li><b>La pagina pubblicata su claude.ai</b> è stata pubblicata con i suoi dati, ma non è stato possibile guardarla da una sessione collegata. Al primo uso, controlla che mostri il piano.</li>
+    <li><b>Tempi e costi</b> vengono da due giochi piccoli e da un solo computer.</li>
+    <li><b>La skill è stata provata</b> su un gioco 2D completo e sulla prima tappa di un gioco 3D. Giochi molto più grandi non sono stati provati.</li>
+    <li><b>Le catture dello schermo dentro l'app</b> possono mostrare un gioco spostato o tagliato anche quando è corretto. Per questo la skill cerca sempre una seconda prova prima di rimandare indietro una missione.</li>
+    <li><b>Il motore fisico non si comporta sempre come ci si aspetta.</b> In una prova l'attrito non rallentava una biglia che rotola. La skill ora misura questi comportamenti prima di pianificarci sopra.</li>
+  </ul>
+  <p class="meta">Questo manuale descrive la skill così com'è nello zip che lo contiene. Il file <code>README.md</code> ne è il riassunto.</p>
+</section>
+
+</main>
+</div>
+</body>
+</html>

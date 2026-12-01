@@ -1,0 +1,962 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="game-plan-dashboard" content="3">
+<style>
+/* Layout: a quest log. Title and XP bar on top, the "now" card, the stages as a
+   vertical path of level nodes, then reference panels in two columns that stack
+   on phones. No external requests: system fonts only, so it works offline. */
+:root {
+  --bg: #eef2f6;
+  --dots: #d9e0e8;
+  --surface: #fbfcfd;
+  --surface-2: #f1f4f8;
+  --ink: #0e1a2b;
+  --ink-2: #43536a;
+  --muted: #5f6e80;
+  --line: #d3dbe5;
+  --haiku: #2a78d6;
+  --sonnet: #eb6834;
+  --opus: #1baf7a;
+  --good: #0ca30c;
+  --critical: #d03b3b;
+  --on-status: #ffffff;
+  --now-bg: #0e1a2b;
+  --now-fg: #f4f7fa;
+  --now-muted: #a9b6c6;
+  --now-line: #2c3c52;
+  --pip-on: #43536a;
+  --pip-off: #d3dbe5;
+  --font-display: Bahnschrift, "DIN Alternate", "Avenir Next Condensed", "Trebuchet MS", system-ui, sans-serif;
+  --font-body: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --radius: 6px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1017;
+    --dots: #18212d;
+    --surface: #141b25;
+    --surface-2: #1a2330;
+    --ink: #e9eef4;
+    --ink-2: #b7c2cf;
+    --muted: #8a97a7;
+    --line: #2a3646;
+    --haiku: #3987e5;
+    --sonnet: #d95926;
+    --opus: #199e70;
+    --good: #0ca30c;
+    --critical: #d03b3b;
+    --on-status: #ffffff;
+    --now-bg: #e9eef4;
+    --now-fg: #0b1017;
+    --now-muted: #43536a;
+    --now-line: #c3cdd9;
+    --pip-on: #b7c2cf;
+    --pip-off: #2a3646;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1017;
+  --dots: #18212d;
+  --surface: #141b25;
+  --surface-2: #1a2330;
+  --ink: #e9eef4;
+  --ink-2: #b7c2cf;
+  --muted: #8a97a7;
+  --line: #2a3646;
+  --haiku: #3987e5;
+  --sonnet: #d95926;
+  --opus: #199e70;
+  --good: #0ca30c;
+  --critical: #d03b3b;
+  --on-status: #ffffff;
+  --now-bg: #e9eef4;
+  --now-fg: #0b1017;
+  --now-muted: #43536a;
+  --now-line: #c3cdd9;
+  --pip-on: #b7c2cf;
+  --pip-off: #2a3646;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--dots) 1px, transparent 1.5px);
+  background-size: 18px 18px;
+  color: var(--ink);
+  font: 400 16px/1.5 var(--font-body);
+  -webkit-text-size-adjust: 100%;
+}
+.wrap {
+  max-width: 1040px;
+  margin-inline: auto;
+  padding-block: 20px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid;
+  gap: 20px;
+}
+h1, h2, h3 { font-family: var(--font-display); margin: 0; text-wrap: balance; letter-spacing: .01em; }
+p { margin: 0; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 3px; }
+summary { list-style: none; cursor: pointer; }
+summary::-webkit-details-marker { display: none; }
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px;
+  min-width: 0;
+}
+.panel > h2 { font-size: 1.15rem; margin-bottom: 12px; }
+.lead { color: var(--ink-2); margin-bottom: 14px; }
+.label {
+  font-size: .75rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Top: title and progress */
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 16px 32px;
+  align-items: end;
+  padding: 24px;
+}
+.top h1 { font-size: clamp(1.75rem, 4.6vw, 2.6rem); line-height: 1.08; margin-top: 6px; }
+.pitch { color: var(--ink-2); max-width: 60ch; margin-top: 10px; }
+.by { color: var(--muted); font-size: .9rem; margin-top: 6px; }
+.xp { display: grid; gap: 8px; min-width: 0; }
+.xp-count { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.xp-count .big { font: 700 2.4rem/1 var(--font-display); }
+.xp-count .of { color: var(--ink-2); }
+.bar { display: flex; gap: 8px; }
+.grp { display: flex; gap: 2px; min-width: 0; }
+.seg { flex: 1 1 0; height: 14px; min-width: 3px; border-radius: 2px; background: var(--line); }
+.seg[data-status="done"] { background: var(--good); }
+.seg[data-status="doing"] { background: var(--ink-2); }
+.seg[data-status="blocked"] { background: var(--critical); }
+.xp-stage { color: var(--muted); font-size: .9rem; }
+
+/* Now card */
+.now {
+  background: var(--now-bg);
+  color: var(--now-fg);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  display: grid;
+  gap: 14px;
+  --pip-on: var(--now-fg);
+  --pip-off: var(--now-line);
+}
+.now .label { color: var(--now-muted); }
+.now-task { display: grid; gap: 8px; }
+.now-title { display: flex; gap: 10px; align-items: flex-start; font: 700 1.35rem/1.2 var(--font-display); }
+.now-title svg { width: 22px; height: 22px; flex: none; margin-top: 3px; }
+.now-meta { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.now .chip { background: transparent; border-color: var(--now-line); color: var(--now-fg); }
+.now .effort { color: var(--now-muted); }
+.now-when b, .now-then b { color: var(--now-muted); font-weight: 400; margin-right: 6px; }
+.now-then { border-top: 1px solid var(--now-line); padding-top: 12px; }
+.now .st-doing .ring { stroke: var(--now-fg); }
+.now .st-doing .dot { fill: var(--now-fg); }
+.now .st-todo .ring { stroke: var(--now-muted); }
+.now-blocked { display: flex; gap: 8px; align-items: center; }
+.now-blocked svg { width: 18px; height: 18px; flex: none; }
+
+/* Chips, effort, status */
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 2px 10px 2px 8px;
+  border: 1px solid var(--line); border-radius: 999px;
+  background: var(--surface);
+  font-size: .85rem; font-weight: 700; white-space: nowrap;
+}
+.chip svg { width: 14px; height: 14px; flex: none; }
+.g-haiku { fill: var(--haiku); }
+.g-sonnet { fill: var(--sonnet); }
+.g-opus { fill: var(--opus); }
+.g-unknown { fill: var(--muted); }
+.effort { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; color: var(--ink-2); white-space: nowrap; }
+.pips { display: inline-flex; gap: 2px; }
+.pips i { width: 5px; height: 12px; border-radius: 1px; background: var(--pip-off); }
+.pips i.on { background: var(--pip-on); }
+.st { width: 20px; height: 20px; flex: none; }
+.st-done .disc { fill: var(--good); }
+.st-blocked .disc { fill: var(--critical); }
+.st .mark { fill: none; stroke: var(--on-status); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.st-doing .ring { fill: none; stroke: var(--ink); stroke-width: 2; }
+.st-doing .dot { fill: var(--ink); animation: pulse 1.6s ease-in-out infinite; }
+.st-todo .ring { fill: none; stroke: var(--muted); stroke-width: 2; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .st-doing .dot { animation: none; } }
+
+/* Stages */
+.stages { list-style: none; margin: 0; padding: 0; }
+.stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  column-gap: 14px;
+  padding-bottom: 18px;
+}
+.stage:last-child { padding-bottom: 0; }
+.stage::before {
+  content: ""; position: absolute; left: 17px; top: 34px; bottom: -2px; width: 2px;
+  background: var(--line);
+}
+.stage:last-child::before { display: none; }
+.stage[data-state="done"]::before { background: var(--good); }
+.node { width: 36px; height: 36px; display: grid; place-items: center; position: relative; }
+.node::before {
+  content: ""; position: absolute; inset: 6px; transform: rotate(45deg);
+  border: 2px solid var(--line); background: var(--surface); border-radius: 3px;
+}
+.node > * { position: relative; }
+.node .n { font: 700 .85rem/1 var(--font-display); color: var(--muted); }
+.node svg { width: 16px; height: 16px; }
+.node .mark { fill: none; stroke: var(--on-status); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.stage[data-state="done"] .node::before { background: var(--good); border-color: var(--good); }
+.stage[data-state="doing"] .node::before { background: var(--ink); border-color: var(--ink); }
+.stage[data-state="doing"] .node .n { color: var(--surface); }
+.stage-body { min-width: 0; }
+.stage-sum {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto 12px; gap: 4px 12px; align-items: center;
+  min-height: 36px; padding: 4px 8px; margin-inline: -8px; border-radius: 4px;
+}
+.stage-sum:hover, .task-sum:hover { background: var(--surface-2); }
+.s-title { font: 700 1.1rem/1.25 var(--font-display); }
+.s-count { font-variant-numeric: tabular-nums; color: var(--ink-2); font-size: .9rem; white-space: nowrap; }
+.chev { width: 8px; height: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(-45deg); transition: transform .15s; }
+details[open] > summary .chev { transform: rotate(45deg); }
+@media (prefers-reduced-motion: reduce) { .chev { transition: none; } }
+.s-goal { color: var(--ink-2); max-width: 65ch; margin: 2px 0 10px; }
+.tasks { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.task { border-bottom: 1px solid var(--line); }
+.task-sum {
+  display: grid; grid-template-columns: 20px minmax(0, 1fr) auto 12px; gap: 6px 12px; align-items: center;
+  padding: 10px 8px;
+}
+.t-name { min-width: 0; }
+.t-id { font-size: .75rem; color: var(--muted); font-variant-numeric: tabular-nums; margin-right: 8px; }
+.task[data-status="done"] .t-text { color: var(--ink-2); }
+.t-meta { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: flex-end; }
+.t-more { display: grid; gap: 6px; padding: 0 8px 14px 40px; color: var(--ink-2); max-width: 75ch; }
+.t-more b { color: var(--muted); font-weight: 700; margin-right: 6px; }
+
+/* Panels */
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 20px; align-items: start; }
+.rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.rows li { display: grid; gap: 2px; min-width: 0; }
+.r-main { font-weight: 700; }
+.r-ver { font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; margin-left: 6px; font-size: .9rem; }
+.r-sub { color: var(--ink-2); }
+.r-meta { color: var(--muted); font-size: .85rem; }
+.r-meta.note { margin-top: 14px; }
+.member { grid-template-columns: 28px minmax(0, 1fr); column-gap: 12px; }
+.rows li.member { display: grid; }
+.member > svg { width: 24px; height: 24px; margin-top: 2px; grid-row: 1 / span 3; }
+.member > :not(svg) { grid-column: 2; }
+.m-name { font: 700 1rem/1.3 var(--font-display); }
+.m-nick { font: 400 .9rem/1.3 var(--font-body); color: var(--muted); margin-left: 8px; }
+.legend { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
+.legend-items { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.check-row { grid-template-columns: 20px minmax(0, 1fr); column-gap: 10px; align-items: start; }
+.rows li.check-row { display: grid; }
+.check-row svg { margin-top: 2px; }
+.log li { grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; }
+.rows.log li { display: grid; }
+.log time { color: var(--muted); font-size: .85rem; font-variant-numeric: tabular-nums; white-space: nowrap; padding-top: 2px; }
+.more-sum { color: var(--ink-2); font-size: .9rem; padding: 6px 0; text-decoration: underline; text-underline-offset: 3px; }
+.plain { margin: 0; padding-left: 20px; display: grid; gap: 6px; color: var(--ink-2); }
+.foot { display: flex; flex-wrap: wrap; gap: 4px 18px; color: var(--muted); font-size: .85rem; }
+.empty { text-align: left; display: grid; gap: 8px; }
+.empty code { font-family: ui-monospace, Consolas, monospace; background: var(--surface-2); padding: 1px 5px; border-radius: 3px; }
+#tip {
+  position: fixed; z-index: 20; pointer-events: none;
+  background: var(--now-bg); color: var(--now-fg);
+  padding: 6px 10px; border-radius: 4px; font-size: .8rem; max-width: 260px;
+}
+
+@media (max-width: 720px) {
+  .top { grid-template-columns: minmax(0, 1fr); padding: 18px; }
+  .panel { padding: 16px; }
+  .now { padding: 18px; }
+  .task-sum { grid-template-columns: 20px minmax(0, 1fr) 12px; }
+  .t-meta { grid-column: 2; grid-row: 2; justify-content: flex-start; }
+  .t-more { padding-left: 40px; }
+}
+</style>
+
+<div class="wrap" id="app"></div>
+<div id="tip" hidden></div>
+
+<script src="progress.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  const MODELS = ['haiku', 'sonnet', 'opus'];
+  const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'];
+  const STATUSES = ['todo', 'doing', 'done', 'blocked'];
+  const NS = 'http://www.w3.org/2000/svg';
+
+  const I18N = {
+    it: {
+      eyebrow: 'Piano di gioco',
+      by: 'di {name}',
+      tasksDone: 'missioni fatte',
+      of: 'di',
+      stageOf: 'Tappa {n} di {m}',
+      allStagesDone: 'Tutte le tappe completate',
+      now: 'Adesso',
+      nextUp: 'Prossima mossa',
+      finished: 'Finito',
+      finishedText: 'Tutte le missioni sono fatte. Il gioco è completo.',
+      then: 'Poi',
+      doneWhen: 'Fatta quando',
+      whyModel: 'Perché questo aiutante',
+      notes: 'Note',
+      state: 'Stato',
+      blocked: 'Bloccata',
+      status: { todo: 'Da fare', doing: 'In corso', done: 'Fatta', blocked: 'Bloccata' },
+      stages: 'Le tappe',
+      team: 'La squadra',
+      teamLead: 'Tre aiutanti scrivono il codice. A ogni missione va quello giusto.',
+      models: {
+        haiku: { nick: 'Il più veloce', desc: 'Fa i lavori piccoli e chiari, in un attimo.' },
+        sonnet: { nick: 'Il costruttore', desc: 'Fa la maggior parte del gioco: bravo e affidabile.' },
+        opus: { nick: 'Il più riflessivo', desc: 'Lo chiamiamo per le parti difficili. Ci mette di più.' }
+      },
+      taskOne: 'missione', taskMany: 'missioni', doneOne: 'fatta', doneWord: 'fatte',
+      effort: 'Impegno',
+      effortLead: 'Quanto a lungo ci pensano prima di fare.',
+      efforts: { low: 'basso', medium: 'medio', high: 'alto', xhigh: 'altissimo', max: 'massimo' },
+      tools: 'Gli attrezzi',
+      site: 'Sito ufficiale',
+      decisions: 'Cosa abbiamo deciso',
+      because: 'Perché',
+      adult: 'Serve un adulto',
+      adultPending: 'in attesa',
+      adultOk: 'fatto',
+      learned: 'Cose che hai scoperto',
+      learnedEmpty: 'Le prime scoperte arrivano con la prima tappa.',
+      later: 'Un giorno, magari',
+      diary: 'Diario',
+      showAll: 'Mostra tutto ({n})',
+      updated: 'Aggiornato il {date}',
+      apprenticeOn: 'Apprendista: acceso',
+      apprenticeOff: 'Apprendista: spento',
+      live: 'Si aggiorna da solo',
+      forecast: 'Tempo e token',
+      forecastSpent: 'Spesi finora',
+      forecastNext: 'Per finire la tappa {n}',
+      forecastAll: 'Per finire tutto il gioco',
+      forecastNone: 'Non ancora misurati.',
+      forecastMeasured: 'misurati su {n} {word}',
+      forecastNote: 'È una stima del lavoro degli aiutanti. Il lavoro di Claude che li coordina è in più.',
+      about: 'circa',
+      minutesUnit: 'min', hourOne: 'ora', hourMany: 'ore',
+      tokensUnit: 'milioni di token'
+    },
+    en: {
+      eyebrow: 'Game plan',
+      by: 'by {name}',
+      tasksDone: 'tasks done',
+      of: 'of',
+      stageOf: 'Stage {n} of {m}',
+      allStagesDone: 'Every stage completed',
+      now: 'Now',
+      nextUp: 'Next move',
+      finished: 'Finished',
+      finishedText: 'Every task is done. The game is complete.',
+      then: 'Then',
+      doneWhen: 'Done when',
+      whyModel: 'Why this helper',
+      notes: 'Notes',
+      state: 'Status',
+      blocked: 'Blocked',
+      status: { todo: 'To do', doing: 'In progress', done: 'Done', blocked: 'Blocked' },
+      stages: 'The stages',
+      team: 'The team',
+      teamLead: 'Three helpers write the code. Each task gets the right one.',
+      models: {
+        haiku: { nick: 'The fastest', desc: 'Does the small, clear jobs in a moment.' },
+        sonnet: { nick: 'The builder', desc: 'Builds most of the game: skilled and reliable.' },
+        opus: { nick: 'The deepest thinker', desc: 'Called in for the hard parts. Takes longer.' }
+      },
+      taskOne: 'task', taskMany: 'tasks', doneOne: 'done', doneWord: 'done',
+      effort: 'Effort',
+      effortLead: 'How long they think before acting.',
+      efforts: { low: 'low', medium: 'medium', high: 'high', xhigh: 'very high', max: 'maximum' },
+      tools: 'The tools',
+      site: 'Official site',
+      decisions: 'What we decided',
+      because: 'Why',
+      adult: 'Needs an adult',
+      adultPending: 'waiting',
+      adultOk: 'done',
+      learned: 'Things you discovered',
+      learnedEmpty: 'The first discoveries arrive with the first stage.',
+      later: 'One day, maybe',
+      diary: 'Diary',
+      showAll: 'Show all ({n})',
+      updated: 'Updated {date}',
+      apprenticeOn: 'Apprentice: on',
+      apprenticeOff: 'Apprentice: off',
+      live: 'Refreshes by itself',
+      forecast: 'Time and tokens',
+      forecastSpent: 'Spent so far',
+      forecastNext: 'To finish stage {n}',
+      forecastAll: 'To finish the whole game',
+      forecastNone: 'Not measured yet.',
+      forecastMeasured: 'measured over {n} {word}',
+      forecastNote: 'An estimate of the helpers\' work. The work Claude does to coordinate them is extra.',
+      about: 'about',
+      minutesUnit: 'min', hourOne: 'hour', hourMany: 'hours',
+      tokensUnit: 'million tokens'
+    }
+  };
+
+  let T = I18N.en;
+  let LANG = 'en';
+  const t = (key, vars) => {
+    let s = T[key] ?? I18N.en[key] ?? key;
+    if (vars) for (const k in vars) s = s.replace('{' + k + '}', vars[k]);
+    return s;
+  };
+
+  // ---------- small DOM helpers (text is always set as text, never as HTML) ----------
+  function el(tag, props, ...kids) {
+    const n = document.createElement(tag);
+    if (props) {
+      for (const k in props) {
+        const v = props[k];
+        if (v == null || v === false) continue;
+        if (k === 'class') n.className = v;
+        else if (k === 'data') Object.assign(n.dataset, v);
+        else if (k === 'open') n.open = true;
+        else n.setAttribute(k, v === true ? '' : v);
+      }
+    }
+    for (const kid of kids.flat()) {
+      if (kid == null || kid === false || kid === '') continue;
+      n.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+    }
+    return n;
+  }
+  function svg(viewBox, cls, shapes, label) {
+    const s = document.createElementNS(NS, 'svg');
+    s.setAttribute('viewBox', viewBox);
+    s.setAttribute('class', cls);
+    if (label) { s.setAttribute('role', 'img'); s.setAttribute('aria-label', label); }
+    else s.setAttribute('aria-hidden', 'true');
+    for (const [tag, attrs] of shapes) {
+      const e = document.createElementNS(NS, tag);
+      for (const a in attrs) e.setAttribute(a, attrs[a]);
+      s.append(e);
+    }
+    return s;
+  }
+
+  const GLYPHS = {
+    haiku: 'M9.6 1 3 9.2h4.1L6 15l6.9-8.4H8.7z',
+    sonnet: 'M1 3h6v4H1zM9 3h6v4H9zM5 9h6v4H5z',
+    opus: 'M8 1l1.9 5.1L15 8l-5.1 1.9L8 15l-1.9-5.1L1 8l5.1-1.9z',
+    unknown: 'M3 3h10v10H3z'
+  };
+  const glyph = (model) => {
+    const key = MODELS.includes(model) ? model : 'unknown';
+    return svg('0 0 16 16', 'g-' + key, [['path', { d: GLYPHS[key] }]]);
+  };
+  const modelName = (model) => model ? model.charAt(0).toUpperCase() + model.slice(1) : '?';
+  const chip = (model) => el('span', { class: 'chip' }, glyph(model), modelName(model));
+
+  function effortMark(effort) {
+    const level = EFFORTS.indexOf(effort) + 1;
+    const name = (T.efforts && T.efforts[effort]) || effort || '?';
+    const pips = el('span', { class: 'pips', 'aria-hidden': 'true' });
+    for (let i = 1; i <= 5; i++) pips.append(el('i', { class: i <= level ? 'on' : '' }));
+    return el('span', { class: 'effort', title: t('effort') + ': ' + name }, pips, el('span', null, t('effort').toLowerCase() + ' ' + name));
+  }
+
+  function statusIcon(status) {
+    const label = (T.status && T.status[status]) || status;
+    if (status === 'done') {
+      return svg('0 0 20 20', 'st st-done', [['circle', { class: 'disc', cx: 10, cy: 10, r: 9 }], ['path', { class: 'mark', d: 'M5.8 10.4l2.9 2.9 5.6-6.2' }]], label);
+    }
+    if (status === 'blocked') {
+      return svg('0 0 20 20', 'st st-blocked', [['circle', { class: 'disc', cx: 10, cy: 10, r: 9 }], ['path', { class: 'mark', d: 'M6.6 6.6l6.8 6.8M13.4 6.6l-6.8 6.8' }]], label);
+    }
+    if (status === 'doing') {
+      return svg('0 0 20 20', 'st st-doing', [['circle', { class: 'ring', cx: 10, cy: 10, r: 8 }], ['circle', { class: 'dot', cx: 10, cy: 10, r: 4 }]], label);
+    }
+    return svg('0 0 20 20', 'st st-todo', [['circle', { class: 'ring', cx: 10, cy: 10, r: 8 }]], label);
+  }
+
+  // ---------- data ----------
+  const arr = (v) => (Array.isArray(v) ? v : []);
+  const str = (v) => (v == null ? '' : String(v));
+
+  function normalise(d) {
+    return {
+      language: str(d.language || 'en').toLowerCase().slice(0, 2),
+      updated: str(d.updated),
+      apprentice: d.apprentice !== false,
+      title: str(d.game && d.game.title),
+      pitch: str(d.game && d.game.pitch),
+      name: str(d.developer && d.developer.name),
+      next: str(d.next),
+      stack: arr(d.stack),
+      assumptions: arr(d.assumptions),
+      stages: arr(d.milestones).map((m, i) => ({
+        id: str(m.id || 'T' + (i + 1)),
+        title: str(m.title),
+        goal: str(m.goal),
+        tasks: arr(m.tasks).map((k, j) => ({
+          id: str(k.id || 'T' + (i + 1) + '.' + (j + 1)),
+          title: str(k.title),
+          model: str(k.model).toLowerCase(),
+          effort: str(k.effort).toLowerCase(),
+          status: STATUSES.includes(k.status) ? k.status : 'todo',
+          why: str(k.why_model),
+          when: str(k.done_when),
+          notes: str(k.notes),
+          minutes: typeof k.minutes === 'number' && Number.isFinite(k.minutes) && k.minutes >= 0 ? k.minutes : null,
+          tokens: Number.isInteger(k.tokens) && k.tokens >= 0 ? k.tokens : null
+        }))
+      })),
+      adult: arr(d.adult),
+      later: arr(d.later),
+      concepts: arr(d.concepts),
+      log: arr(d.log)
+    };
+  }
+
+  function stageState(stage) {
+    const n = stage.tasks.length;
+    const done = stage.tasks.filter((k) => k.status === 'done').length;
+    if (n > 0 && done === n) return 'done';
+    if (stage.tasks.some((k) => k.status !== 'todo')) return 'doing';
+    return 'todo';
+  }
+
+  function formatDate(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+    if (!m) return iso;
+    const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    try { return d.toLocaleDateString(LANG, { day: 'numeric', month: 'long', year: 'numeric' }); }
+    catch (e) { return iso; }
+  }
+
+  // ---------- view state kept across refreshes ----------
+  const stageOpen = new Map();   // stage id -> boolean chosen by the viewer
+  const taskOpen = new Set();    // task ids opened by the viewer
+  const app = document.getElementById('app');
+  const tip = document.getElementById('tip');
+  const canPoll = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+
+  // Remember only what the viewer opened or closed by hand (a click, or Enter/Space
+  // on the row), so a stage opened by default closes again once it is completed.
+  app.addEventListener('click', (ev) => {
+    const sum = ev.target.closest && ev.target.closest('summary');
+    const d = sum && sum.parentElement;
+    if (!(d instanceof HTMLDetailsElement)) return;
+    const willOpen = !d.open;
+    if (d.dataset.stage) stageOpen.set(d.dataset.stage, willOpen);
+    if (d.dataset.task) { if (willOpen) taskOpen.add(d.dataset.task); else taskOpen.delete(d.dataset.task); }
+  });
+
+  app.addEventListener('pointermove', (ev) => {
+    const seg = ev.target.closest && ev.target.closest('.seg');
+    if (!seg) { tip.hidden = true; return; }
+    tip.textContent = seg.dataset.tip;
+    tip.hidden = false;
+    const w = tip.offsetWidth;
+    const x = Math.min(Math.max(8, ev.clientX - w / 2), window.innerWidth - w - 8);
+    tip.style.left = x + 'px';
+    tip.style.top = (ev.clientY + 16) + 'px';
+  });
+  app.addEventListener('pointerleave', () => { tip.hidden = true; });
+
+  // ---------- rendering ----------
+  function renderTop(p, all, done, stageStates) {
+    const bar = el('div', { class: 'bar', role: 'img', 'aria-label': done + ' ' + t('of') + ' ' + all.length + ' ' + t('tasksDone') });
+    for (const s of p.stages) {
+      if (!s.tasks.length) continue;
+      const grp = el('div', { class: 'grp', style: 'flex:' + s.tasks.length + ' 1 0' });
+      for (const k of s.tasks) {
+        grp.append(el('div', { class: 'seg', data: { status: k.status, tip: k.id + ' · ' + k.title + ' — ' + T.status[k.status] } }));
+      }
+      bar.append(grp);
+    }
+    const current = stageStates.findIndex((st) => st !== 'done');
+    const stageLine = current === -1
+      ? t('allStagesDone')
+      : t('stageOf', { n: current + 1, m: p.stages.length }) + ' — ' + p.stages[current].title;
+
+    return el('header', { class: 'panel top' },
+      el('div', null,
+        el('div', { class: 'label' }, t('eyebrow')),
+        el('h1', null, p.title || t('eyebrow')),
+        p.pitch && el('p', { class: 'pitch' }, p.pitch),
+        p.name && el('p', { class: 'by' }, t('by', { name: p.name }))
+      ),
+      el('div', { class: 'xp' },
+        el('div', { class: 'xp-count' },
+          el('span', { class: 'big' }, String(done)),
+          el('span', { class: 'of' }, t('of') + ' ' + all.length + ' ' + t('tasksDone'))
+        ),
+        bar,
+        p.stages.length ? el('div', { class: 'xp-stage' }, stageLine) : null
+      )
+    );
+  }
+
+  function nowTask(k) {
+    return el('div', { class: 'now-task' },
+      el('div', { class: 'now-title' }, statusIcon(k.status), el('span', null, k.title)),
+      el('div', { class: 'now-meta' }, chip(k.model), effortMark(k.effort)),
+      k.when && el('p', { class: 'now-when' }, el('b', null, t('doneWhen') + ':'), k.when)
+    );
+  }
+
+  function renderNow(p, all, done) {
+    const box = el('section', { class: 'now', 'aria-live': 'polite' });
+    const doing = all.filter((k) => k.status === 'doing');
+    const blocked = all.filter((k) => k.status === 'blocked');
+    const nextTodo = all.find((k) => k.status === 'todo');
+
+    if (all.length && done === all.length) {
+      box.append(el('div', { class: 'label' }, t('finished')), el('p', { class: 'now-title' }, t('finishedText')));
+    } else if (doing.length) {
+      box.append(el('div', { class: 'label' }, t('now')));
+      doing.slice(0, 3).forEach((k) => box.append(nowTask(k)));
+    } else if (nextTodo) {
+      box.append(el('div', { class: 'label' }, t('nextUp')), nowTask(nextTodo));
+    }
+    for (const k of blocked) {
+      box.append(el('p', { class: 'now-blocked' }, statusIcon('blocked'), el('span', null, t('blocked') + ': ' + k.id + ' · ' + k.title)));
+    }
+    if (p.next && !(all.length && done === all.length)) {
+      box.append(el('p', { class: 'now-then' }, el('b', null, t('then') + ':'), p.next));
+    }
+    return box.childNodes.length ? box : null;
+  }
+
+  function renderTask(k) {
+    const more = el('div', { class: 't-more' },
+      el('p', null, el('b', null, t('state') + ':'), T.status[k.status]),
+      k.why && el('p', null, el('b', null, t('whyModel') + ':'), k.why),
+      k.when && el('p', null, el('b', null, t('doneWhen') + ':'), k.when),
+      k.notes && el('p', null, el('b', null, t('notes') + ':'), k.notes)
+    );
+    return el('li', { class: 'task', data: { status: k.status } },
+      el('details', { data: { task: k.id }, open: taskOpen.has(k.id) },
+        el('summary', { class: 'task-sum' },
+          statusIcon(k.status),
+          el('span', { class: 't-name' }, el('span', { class: 't-id' }, k.id), el('span', { class: 't-text' }, k.title)),
+          el('span', { class: 't-meta' }, chip(k.model), effortMark(k.effort)),
+          el('span', { class: 'chev', 'aria-hidden': 'true' })
+        ),
+        more
+      )
+    );
+  }
+
+  function renderStages(p, stageStates) {
+    const current = stageStates.findIndex((st) => st !== 'done');
+    const list = el('ol', { class: 'stages' });
+    p.stages.forEach((s, i) => {
+      const state = stageStates[i];
+      const done = s.tasks.filter((k) => k.status === 'done').length;
+      const open = stageOpen.has(s.id) ? stageOpen.get(s.id) : i === current;
+      const node = el('div', { class: 'node' },
+        state === 'done'
+          ? svg('0 0 16 16', '', [['path', { class: 'mark', d: 'M3.6 8.4l2.8 2.8 6-6.4' }]])
+          : el('span', { class: 'n' }, String(i + 1))
+      );
+      list.append(el('li', { class: 'stage', data: { state } },
+        node,
+        el('div', { class: 'stage-body' },
+          el('details', { data: { stage: s.id }, open },
+            el('summary', { class: 'stage-sum' },
+              el('h3', { class: 's-title' }, s.title),
+              el('span', { class: 's-count' }, done + ' / ' + s.tasks.length),
+              el('span', { class: 'chev', 'aria-hidden': 'true' })
+            ),
+            s.goal && el('p', { class: 's-goal' }, s.goal),
+            el('ul', { class: 'tasks' }, s.tasks.map(renderTask))
+          )
+        )
+      ));
+    });
+    return el('section', { class: 'panel' }, el('h2', null, t('stages')), list);
+  }
+
+  function renderTeam(all) {
+    const rows = el('ul', { class: 'rows' });
+    for (const m of MODELS) {
+      const mine = all.filter((k) => k.model === m);
+      const done = mine.filter((k) => k.status === 'done').length;
+      const info = T.models[m];
+      rows.append(el('li', { class: 'member' },
+        glyph(m),
+        el('div', { class: 'm-name' }, modelName(m), el('span', { class: 'm-nick' }, info.nick)),
+        el('p', { class: 'r-sub' }, info.desc),
+        el('div', { class: 'r-meta' }, mine.length + ' ' + (mine.length === 1 ? t('taskOne') : t('taskMany')) + ' · ' + done + ' ' + (done === 1 ? t('doneOne') : t('doneWord')))
+      ));
+    }
+    const legend = el('div', { class: 'legend' },
+      el('div', null, el('span', { class: 'r-main' }, t('effort') + '. '), el('span', { class: 'r-sub' }, t('effortLead'))),
+      el('div', { class: 'legend-items' }, EFFORTS.map(effortMark))
+    );
+    return el('section', { class: 'panel' }, el('h2', null, t('team')), el('p', { class: 'lead' }, t('teamLead')), rows, legend);
+  }
+
+  // ---------- time and tokens: measured so far, and a forecast for what is left ----------
+  // What one helper task typically takes, measured on two real small games.
+  // Keep these numbers identical to FORECAST_DEFAULTS in scripts/check_progress.mjs.
+  const FORECAST_DEFAULTS = {
+    haiku: { minutes: [0.5, 1.5], tokens: [90000, 110000] },
+    sonnet: { minutes: [2, 7], tokens: [100000, 170000] },
+    opus: { minutes: [4, 12], tokens: [160000, 230000] }
+  };
+  // A project's own measurements replace the typical values for a model once it has this many.
+  const OWN_SAMPLES_NEEDED = 3;
+  const isMeasured = (k) => k.status === 'done' && k.minutes !== null && k.tokens !== null;
+
+  function forecastRates(all) {
+    const rates = {};
+    for (const m of MODELS) {
+      const own = all.filter((k) => k.model === m && isMeasured(k));
+      rates[m] = own.length >= OWN_SAMPLES_NEEDED
+        ? {
+            minutes: [Math.min(...own.map((k) => k.minutes)), Math.max(...own.map((k) => k.minutes))],
+            tokens: [Math.min(...own.map((k) => k.tokens)), Math.max(...own.map((k) => k.tokens))]
+          }
+        : FORECAST_DEFAULTS[m];
+    }
+    return rates;
+  }
+  function sumForecast(tasks, rates) {
+    const total = { minutes: [0, 0], tokens: [0, 0] };
+    for (const k of tasks) {
+      const r = rates[k.model];
+      if (!r) continue;
+      total.minutes[0] += r.minutes[0];
+      total.minutes[1] += r.minutes[1];
+      total.tokens[0] += r.tokens[0];
+      total.tokens[1] += r.tokens[1];
+    }
+    return total;
+  }
+  const decimal = (n, digits) => n.toLocaleString(LANG, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  function timeRange(lo, hi) {
+    if (hi < 90) {
+      const a = Math.max(1, Math.round(lo));
+      const b = Math.max(a, Math.round(hi));
+      return (a === b ? String(a) : a + '–' + b) + ' ' + t('minutesUnit');
+    }
+    // Long waits read better in half hours than in minutes.
+    const a = Math.max(0.5, Math.round(lo / 30) / 2);
+    const b = Math.max(a, Math.round(hi / 30) / 2);
+    const show = (x) => decimal(x, Number.isInteger(x) ? 0 : 1);
+    if (a === b) return show(a) + ' ' + (a === 1 ? t('hourOne') : t('hourMany'));
+    return show(a) + '–' + show(b) + ' ' + t('hourMany');
+  }
+  function tokenRange(lo, hi) {
+    const a = decimal(lo / 1e6, 1);
+    const b = decimal(hi / 1e6, 1);
+    return (a === b ? a : a + '–' + b) + ' ' + t('tokensUnit');
+  }
+
+  function renderForecast(p, all, stageStates) {
+    if (!all.length) return null;
+    const rates = forecastRates(all);
+    const measured = all.filter(isMeasured);
+    const open = all.filter((k) => k.status !== 'done' && MODELS.includes(k.model));
+    const rows = el('ul', { class: 'rows' });
+    const row = (label, value, meta) => el('li', null,
+      el('div', { class: 'r-main' }, label),
+      el('div', { class: 'r-sub' }, value),
+      meta && el('div', { class: 'r-meta' }, meta));
+
+    if (measured.length) {
+      const minutes = measured.reduce((s, k) => s + k.minutes, 0);
+      const tokens = measured.reduce((s, k) => s + k.tokens, 0);
+      rows.append(row(t('forecastSpent'), timeRange(minutes, minutes) + ' · ' + tokenRange(tokens, tokens),
+        t('forecastMeasured', { n: measured.length, word: measured.length === 1 ? t('taskOne') : t('taskMany') })));
+    } else if (all.some((k) => k.status === 'done')) {
+      rows.append(row(t('forecastSpent'), t('forecastNone')));
+    }
+    const estimate = (tasks) => {
+      const f = sumForecast(tasks, rates);
+      return t('about') + ' ' + timeRange(f.minutes[0], f.minutes[1]) + ' · ' + t('about') + ' ' + tokenRange(f.tokens[0], f.tokens[1]);
+    };
+    const current = stageStates.findIndex((st) => st !== 'done');
+    if (current !== -1) {
+      const stageOpen = p.stages[current].tasks.filter((k) => k.status !== 'done' && MODELS.includes(k.model));
+      if (stageOpen.length && stageOpen.length < open.length) {
+        rows.append(row(t('forecastNext', { n: current + 1 }), estimate(stageOpen)));
+      }
+    }
+    if (open.length) rows.append(row(t('forecastAll'), estimate(open)));
+    if (!rows.childNodes.length) return null;
+    return el('section', { class: 'panel' },
+      el('h2', null, t('forecast')),
+      rows,
+      open.length ? el('p', { class: 'r-meta note' }, t('forecastNote')) : null);
+  }
+
+  function renderTools(p) {
+    if (!p.stack.length) return null;
+    const rows = el('ul', { class: 'rows' });
+    for (const s of p.stack) {
+      const url = str(s.url);
+      rows.append(el('li', null,
+        el('div', { class: 'r-main' }, str(s.name), s.version && el('span', { class: 'r-ver' }, str(s.version))),
+        s.role && el('div', null, str(s.role)),
+        s.why && el('div', { class: 'r-sub' }, str(s.why)),
+        /^https:\/\//.test(url) && el('div', { class: 'r-meta' }, el('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, t('site')))
+      ));
+    }
+    return el('section', { class: 'panel' }, el('h2', null, t('tools')), rows);
+  }
+
+  function renderDecisions(p) {
+    if (!p.assumptions.length) return null;
+    const rows = el('ul', { class: 'rows' });
+    for (const a of p.assumptions) {
+      rows.append(el('li', null,
+        el('div', { class: 'r-main' }, str(a.text)),
+        a.why && el('div', { class: 'r-sub' }, t('because') + ': ' + str(a.why))
+      ));
+    }
+    return el('section', { class: 'panel' }, el('h2', null, t('decisions')), rows);
+  }
+
+  function renderAdult(p) {
+    if (!p.adult.length) return null;
+    const rows = el('ul', { class: 'rows' });
+    for (const a of p.adult) {
+      const ok = a.status === 'ok';
+      rows.append(el('li', { class: 'check-row' },
+        statusIcon(ok ? 'done' : 'todo'),
+        el('div', null, el('div', null, str(a.text)), el('div', { class: 'r-meta' }, ok ? t('adultOk') : t('adultPending')))
+      ));
+    }
+    return el('section', { class: 'panel' }, el('h2', null, t('adult')), rows);
+  }
+
+  function renderLearned(p) {
+    if (!p.apprentice) return null;
+    const body = p.concepts.length
+      ? el('ul', { class: 'rows' }, p.concepts.map((c) => el('li', null,
+          el('div', { class: 'r-main' }, str(c.name)),
+          el('div', { class: 'r-sub' }, str(c.explained)),
+          c.task && el('div', { class: 'r-meta' }, str(c.task)))))
+      : el('p', { class: 'r-sub' }, t('learnedEmpty'));
+    return el('section', { class: 'panel' }, el('h2', null, t('learned')), body);
+  }
+
+  function renderLater(p) {
+    if (!p.later.length) return null;
+    return el('section', { class: 'panel' }, el('h2', null, t('later')), el('ul', { class: 'plain' }, p.later.map((x) => el('li', null, str(x)))));
+  }
+
+  function renderDiary(p) {
+    if (!p.log.length) return null;
+    const entries = p.log.slice().reverse();
+    const row = (e) => el('li', null, el('time', { datetime: str(e.date) }, str(e.date)), el('span', null, str(e.text)));
+    const first = el('ul', { class: 'rows log' }, entries.slice(0, 8).map(row));
+    const rest = entries.length > 8
+      ? el('details', null, el('summary', { class: 'more-sum' }, t('showAll', { n: entries.length })), el('ul', { class: 'rows log' }, entries.slice(8).map(row)))
+      : null;
+    return el('section', { class: 'panel' }, el('h2', null, t('diary')), first, rest);
+  }
+
+  function render(raw) {
+    const p = normalise(raw);
+    LANG = I18N[p.language] ? p.language : 'en';
+    T = I18N[LANG];
+    document.documentElement.lang = p.language || 'en';
+    document.title = (p.title ? p.title + ' · ' : '') + t('eyebrow');
+
+    const all = p.stages.flatMap((s) => s.tasks);
+    const done = all.filter((k) => k.status === 'done').length;
+    const stageStates = p.stages.map(stageState);
+
+    const y = window.scrollY;
+    app.replaceChildren(...[
+      renderTop(p, all, done, stageStates),
+      renderNow(p, all, done),
+      p.stages.length ? renderStages(p, stageStates) : null,
+      el('div', { class: 'grid2' }, renderTeam(all), renderForecast(p, all, stageStates), renderTools(p), renderDecisions(p), renderAdult(p), renderLearned(p), renderLater(p), renderDiary(p)),
+      el('footer', { class: 'foot' },
+        p.updated && el('span', null, t('updated', { date: formatDate(p.updated) })),
+        el('span', null, p.apprentice ? t('apprenticeOn') : t('apprenticeOff')),
+        canPoll && el('span', null, t('live'))
+      )
+    ].filter(Boolean));
+    window.scrollTo(0, y);
+  }
+
+  function renderMissing(detail) {
+    document.title = 'Game plan';
+    app.replaceChildren(el('section', { class: 'panel empty' },
+      el('h1', null, 'Non trovo i dati del piano'),
+      el('p', null, 'Questa pagina legge il file ', el('code', null, 'progress.js'), ' che sta nella sua stessa cartella. Chiedi a Claude di controllarlo o di ricrearlo.'),
+      el('p', { class: 'r-sub' }, 'Plan data not found. This page reads ', el('code', null, 'progress.js'), ' from its own folder. Ask Claude to check it or create it again.'),
+      detail ? el('p', { class: 'r-meta' }, detail) : null
+    ));
+  }
+
+  // ---------- loading and live refresh ----------
+  let last = '';
+  function apply(data) {
+    if (!data || typeof data !== 'object') return false;
+    const snapshot = JSON.stringify(data);
+    if (snapshot === last) return true;
+    last = snapshot;
+    try { render(data); }
+    catch (e) { renderMissing(String(e && e.message || e)); }
+    return true;
+  }
+
+  function parseAssigned(text) {
+    const a = text.indexOf('{');
+    const b = text.lastIndexOf('}');
+    if (a < 0 || b <= a) throw new Error('progress.js: no data object found');
+    return JSON.parse(text.slice(a, b + 1));
+  }
+
+  function loadByFetch() {
+    return fetch('progress.js', { cache: 'no-store' })
+      .then((r) => { if (!r.ok) throw new Error('progress.js: HTTP ' + r.status); return r.text(); })
+      .then(parseAssigned);
+  }
+
+  function reloadByScript() {
+    const s = document.createElement('script');
+    s.src = 'progress.js?t=' + Date.now();
+    s.onload = () => { s.remove(); apply(window.GAME_PLAN); };
+    s.onerror = () => { s.remove(); };
+    document.head.appendChild(s);
+  }
+
+  if (!apply(window.GAME_PLAN)) {
+    loadByFetch().then(apply).catch((e) => renderMissing(String(e && e.message || e)));
+  }
+  if (canPoll) {
+    setInterval(() => { if (!document.hidden) reloadByScript(); }, 4000);
+  }
+})();
+</script>
