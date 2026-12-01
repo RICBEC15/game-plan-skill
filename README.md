@@ -130,15 +130,55 @@ pubblicare online, spendere soldi, aggiungere funzioni online o multiplayer,
 scaricare file da siti non ancora usati nel progetto. Al ragazzo chiede solo un
 soprannome.
 
-## Installazione su un altro computer
+## Installazione
 
-1. Estrai lo zip nella cartella delle skill di Claude Code, in modo che esista il file
-   `…\.claude\skills\game-plan\SKILL.md`:
-   - Windows: `%USERPROFILE%\.claude\skills\`
-   - macOS e Linux: `~/.claude/skills/`
-2. Apri una nuova sessione di Claude Code. La skill compare come `/game-plan`.
+La skill va nella cartella delle skill di Claude Code, in modo che esista il file
+`~/.claude/skills/game-plan/SKILL.md`. Serve **git**.
 
-Facoltativi ma consigliati: **Node.js** (serve allo script di controllo e alla
+**macOS e Linux**
+
+```bash
+git clone https://github.com/RICBEC15/game-plan-skill.git ~/.claude/skills/game-plan
+```
+
+**Windows (PowerShell)**
+
+```powershell
+git clone https://github.com/RICBEC15/game-plan-skill.git "$env:USERPROFILE\.claude\skills\game-plan"
+```
+
+Poi apri una **nuova** sessione di Claude Code: la skill compare come `/game-plan`.
+
+### Solo per un progetto
+
+Per avere la skill in un solo progetto invece che ovunque, clonala dentro il
+progetto:
+
+```bash
+git clone https://github.com/RICBEC15/game-plan-skill.git .claude/skills/game-plan
+```
+
+### Aggiornare
+
+```bash
+git -C ~/.claude/skills/game-plan pull
+```
+
+Su Windows: `git -C "$env:USERPROFILE\.claude\skills\game-plan" pull`.
+
+### Senza git
+
+Scarica lo zip da GitHub (**Code → Download ZIP**), estrailo e rinomina la cartella
+in `game-plan`, in modo che esista `~/.claude/skills/game-plan/SKILL.md`
+(su Windows `%USERPROFILE%\.claude\skills\game-plan\SKILL.md`).
+
+### Disinstallare
+
+Cancella la cartella `~/.claude/skills/game-plan`.
+
+### Requisiti
+
+Facoltativi ma consigliati: **Node.js** (serve agli script della skill e alla
 maggior parte dei giochi) e **git** (è il tasto "annulla" del progetto).
 
 ## Com'è fatta
