@@ -3,8 +3,12 @@
 // then runs check_progress.mjs on the result.
 //
 //   node update_progress.mjs <file> task <id> <todo|doing|done|blocked> [--note "…"] [--log "…"] [--next "…"]
-//                                              [--ms <duration> | --minutes <n>] [--tokens <count>]
-//   node update_progress.mjs <file> measure <id> [--ms <duration> | --minutes <n>] [--tokens <count>]
+//                                              [--ms <duration> | --minutes <n>] [--tokens <count>] [--attempts <n>]
+//   node update_progress.mjs <file> measure <id> [--ms <duration> | --minutes <n>] [--tokens <count>] [--attempts <n>]
+//   node update_progress.mjs <file> edit <id> [--title "…"] [--why "…"] [--done "…"]
+//   node update_progress.mjs <file> revise --log "what the new version of the plan changes"
+//
+// assign and edit refuse a task that is already done: finished work is never rewritten.
 //   node update_progress.mjs <file> assign <id> <haiku|sonnet|opus> <low|medium|high|xhigh|max> --note "why it changed"
 //   node update_progress.mjs <file> next "what happens next"
 //   node update_progress.mjs <file> log "diary entry"
@@ -107,7 +111,13 @@ function applyMeasures(task) {
     if (!Number.isInteger(tokens) || tokens < 0) fail(`--tokens must be a whole number, zero or more (got "${opt.tokens}").`);
     task.tokens = tokens;
   }
-  return opt.ms !== undefined || opt.minutes !== undefined || opt.tokens !== undefined;
+  // How many times the task was run before it passed: evidence for re-planning.
+  if (opt.attempts !== undefined) {
+    const attempts = Number(opt.attempts);
+    if (!Number.isInteger(attempts) || attempts < 1) fail(`--attempts must be a whole number, 1 or more (got "${opt.attempts}").`);
+    task.attempts = attempts;
+  }
+  return opt.ms !== undefined || opt.minutes !== undefined || opt.tokens !== undefined || opt.attempts !== undefined;
 }
 
 // ---------- commands ----------
@@ -124,7 +134,27 @@ switch (command) {
   }
   case 'measure': {
     const task = findTask(args[0]);
-    if (!applyMeasures(task)) fail('measure needs --ms or --minutes, and/or --tokens.');
+    if (!applyMeasures(task)) fail('measure needs --ms or --minutes, --tokens and/or --attempts.');
+    break;
+  }
+  case 'edit': {
+    // Rewording an open task, for a change of plan. Its id stays the same.
+    const task = findTask(args[0]);
+    if (task.status === 'done') fail(`task ${task.id} is already done: finished tasks are not reworded.`);
+    if (opt.title === undefined && opt.why === undefined && opt.done === undefined) fail('edit needs at least one of --title, --why, --done.');
+    for (const [option, field] of [['title', 'title'], ['why', 'why_model'], ['done', 'done_when']]) {
+      if (opt[option] === undefined) continue;
+      if (!opt[option].trim()) fail(`--${option} cannot be empty.`);
+      task[field] = opt[option];
+    }
+    if (opt.note) addNote(task, opt.note);
+    break;
+  }
+  case 'revise': {
+    // An approved re-planning pass: the plan gets a new version number and a diary line.
+    if (!opt.log) fail('revise needs --log saying, in plain words, what the new version changes.');
+    plan.plan_version = (Number.isInteger(plan.plan_version) && plan.plan_version >= 1 ? plan.plan_version : 1) + 1;
+    addLog(opt.log);
     break;
   }
   case 'assign': {
@@ -132,6 +162,7 @@ switch (command) {
     const model = oneOf(args[1], MODELS, 'model');
     const effort = oneOf(args[2], EFFORTS, 'effort');
     if (!opt.note) fail('assign needs --note saying why the model or effort changed.');
+    if (task.status === 'done') fail(`task ${task.id} is already done: finished tasks keep the model and effort they were built with.`);
     task.model = model;
     task.effort = effort;
     addNote(task, opt.note);
@@ -193,7 +224,7 @@ switch (command) {
     plan.later.push(args[0]);
     break;
   default:
-    fail(`unknown command "${command}". Commands: task, measure, assign, next, log, apprentice, adult, concept, add, later.`);
+    fail(`unknown command "${command}". Commands: task, measure, assign, edit, next, log, apprentice, adult, concept, add, later, revise.`);
 }
 
 // ---------- write and check ----------

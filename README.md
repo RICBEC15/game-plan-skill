@@ -31,8 +31,12 @@ Apri Claude Code nella cartella del gioco (vuota va benissimo) e scrivi:
 | Comando | Cosa succede |
 |---|---|
 | `/game-plan voglio fare un gioco dove…` | Parte un nuovo piano |
-| `/game-plan` oppure `/game-plan continua` | Riprende dal punto in cui eravate |
+| `/game-plan` da solo | Propone cosa fare: riprendere il gioco, il giro guidato, lo stato. In una cartella senza gioco propone per primo il giro guidato |
+| `/game-plan continua` | Riprende dal punto in cui eravate |
+| `/game-plan tutorial` | Il giro guidato: sei passi brevi per vedere cosa sa fare la skill. Non costruisce e non cambia niente |
 | `/game-plan stato` | Dice a che punto siete e apre la dashboard |
+| `/game-plan ottimizza` | Tra una tappa e l'altra, propone una nuova versione del piano basata sulle prove |
+| `/game-plan manuale` | Apre il manuale |
 | `/game-plan apprendista off` | Spegne spiegazioni e sfide |
 | `/game-plan apprendista on` | Le riaccende |
 
@@ -51,6 +55,29 @@ succede. Le scoperte compaiono nella dashboard.
 
 Con l'apprendista **spento** restano solo i resoconti brevi: cosa c'è di nuovo, come
 provarlo, cosa viene dopo. La qualità del codice non cambia.
+
+## Idee nuove e richieste migliori
+
+Quando il ragazzo propone una modifica, la skill gli risponde prima di toccare il
+piano: ripete l'idea in una frase, spiega cosa cambia **per chi gioca**, **per il
+gioco che c'è già** e **per il lavoro** (missioni in più e differenza nella
+previsione, calcolata dallo script), propone al massimo due miglioramenti ognuno con
+il suo perché, e lascia a lui la scelta. Se l'idea va bene così lo dice, senza
+inventare correzioni. Una modifica piccola riceve una frase sola. Questo vale sempre,
+anche con l'apprendista spento.
+
+Con l'apprendista acceso arrivano anche i consigli su **come chiedere**: una
+richiesta completa dice cosa, quando, quanto, cosa resta uguale e come capire che
+funziona. Il consiglio arriva dopo che il lavoro è partito, mai al posto del lavoro,
+uno per volta e non a ogni richiesta. Le regole stanno in `references/coaching.md`.
+
+## Il giro guidato
+
+Lanciata senza parametri, la skill propone un giro guidato in sei passi: il regista
+e lo studio, le domande, la squadra e il piano, la dashboard (ne mostra una vera,
+con il gioco di esempio), la costruzione, l'apprendista e i comandi. Un passo per
+messaggio, con la scelta di andare avanti, saltare alla fine o fermarsi. Non
+costruisce e non scrive niente. Il copione sta in `references/tutorial.md`.
 
 ## La dashboard
 
@@ -123,6 +150,15 @@ Cosa ha insegnato la prova, ora scritto nella skill:
 - **Una missione Opus può durare una decina di minuti**: va detto al ragazzo, e
   l'attesa va riempita.
 
+## Il secondo piano
+
+Finita la prima tappa la skill propone di ottimizzare il resto del piano, e lo si
+può chiedere tra due tappe con `/game-plan ottimizza`. Raccoglie le prove (tempi e
+token misurati, tentativi, esito della revisione, osservazioni del ragazzo),
+riscrive solo le missioni non ancora iniziate, mostra cosa cambia e perché con la
+previsione di prima e di adesso, e chiede una nuova approvazione. Se le prove non
+giustificano cambi, lo dice e lascia il piano com'è.
+
 ## Quando serve un adulto
 
 La skill si ferma e chiede un adulto prima di: installare programmi, creare account,
@@ -192,9 +228,11 @@ game-plan/
 │   ├── research-playbook.md        come cercare e valutare librerie e strumenti
 │   ├── model-effort-guide.md       come scegliere modello ed effort
 │   ├── plan-format.md              formato di piano, dati, brief e resoconti
-│   └── quality-bar.md              standard di qualità del codice
+│   ├── quality-bar.md              standard di qualità del codice
+│   ├── coaching.md                 come rispondere a un'idea e come aiutare a chiedere bene
+│   └── tutorial.md                 il copione del giro guidato
 ├── assets/
-│   ├── dashboard.html              la pagina della dashboard
+│   ├── dashboard.html              la pagina della dashboard (con ?data=file.js mostra un altro file di dati)
 │   └── progress.example.js         un esempio completo di dati
 └── scripts/
     ├── check_progress.mjs          controlla progress.js e riassume lo stato
@@ -204,6 +242,7 @@ game-plan/
 ```
 
 Per adattarla: il tono sta in `kid-language.md`, le regole sui modelli in
-`model-effort-guide.md`, gli standard del codice in `quality-bar.md`. La mappa delle
+`model-effort-guide.md`, gli standard del codice in `quality-bar.md`, il modo di
+rispondere alle idee in `coaching.md`, i passi del giro guidato in `tutorial.md`. La mappa delle
 librerie in `research-playbook.md` è una fotografia del 1 dicembre 2026: la skill
 verifica comunque tutto sul web a ogni piano.

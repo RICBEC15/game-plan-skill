@@ -2,7 +2,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="game-plan-dashboard" content="3">
+<meta name="game-plan-dashboard" content="5">
 <style>
 /* Layout: a quest log. Title and XP bar on top, the "now" card, the stages as a
    vertical path of level nodes, then reference panels in two columns that stack
@@ -276,6 +276,7 @@ details[open] > summary .chev { transform: rotate(45deg); }
 .log time { color: var(--muted); font-size: .85rem; font-variant-numeric: tabular-nums; white-space: nowrap; padding-top: 2px; }
 .more-sum { color: var(--ink-2); font-size: .9rem; padding: 6px 0; text-decoration: underline; text-underline-offset: 3px; }
 .plain { margin: 0; padding-left: 20px; display: grid; gap: 6px; color: var(--ink-2); }
+.sample { margin: 0; padding: 10px 14px; border: 1px dashed var(--line); border-radius: 6px; color: var(--ink-2); font-size: .9rem; }
 .foot { display: flex; flex-wrap: wrap; gap: 4px 18px; color: var(--muted); font-size: .85rem; }
 .empty { text-align: left; display: grid; gap: 8px; }
 .empty code { font-family: ui-monospace, Consolas, monospace; background: var(--surface-2); padding: 1px 5px; border-radius: 3px; }
@@ -298,7 +299,6 @@ details[open] > summary .chev { transform: rotate(45deg); }
 <div class="wrap" id="app"></div>
 <div id="tip" hidden></div>
 
-<script src="progress.js"></script>
 <script>
 (() => {
   'use strict';
@@ -355,6 +355,8 @@ details[open] > summary .chev { transform: rotate(45deg); }
       apprenticeOn: 'Apprendista: acceso',
       apprenticeOff: 'Apprendista: spento',
       live: 'Si aggiorna da solo',
+      sample: 'Questa è una pagina di esempio: mostra un gioco inventato, non il tuo.',
+      planVersion: 'Piano versione {n}',
       forecast: 'Tempo e token',
       forecastSpent: 'Spesi finora',
       forecastNext: 'Per finire la tappa {n}',
@@ -412,6 +414,8 @@ details[open] > summary .chev { transform: rotate(45deg); }
       apprenticeOn: 'Apprentice: on',
       apprenticeOff: 'Apprentice: off',
       live: 'Refreshes by itself',
+      sample: 'This is an example page: it shows a made-up game, not yours.',
+      planVersion: 'Plan version {n}',
       forecast: 'Time and tokens',
       forecastSpent: 'Spent so far',
       forecastNext: 'To finish stage {n}',
@@ -510,6 +514,7 @@ details[open] > summary .chev { transform: rotate(45deg); }
       language: str(d.language || 'en').toLowerCase().slice(0, 2),
       updated: str(d.updated),
       apprentice: d.apprentice !== false,
+      planVersion: Number.isInteger(d.plan_version) && d.plan_version >= 1 ? d.plan_version : 1,
       title: str(d.game && d.game.title),
       pitch: str(d.game && d.game.pitch),
       name: str(d.developer && d.developer.name),
@@ -562,6 +567,11 @@ details[open] > summary .chev { transform: rotate(45deg); }
   const app = document.getElementById('app');
   const tip = document.getElementById('tip');
   const canPoll = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  // The data file sits beside this page. "?data=name.js" shows another file from the
+  // same folder: a plain file name only, so the page never loads data from elsewhere.
+  const asked = new URLSearchParams(location.search).get('data');
+  const DATA_FILE = asked && /^[\w.-]+\.js$/.test(asked) ? asked : 'progress.js';
+  const isSample = DATA_FILE !== 'progress.js';
 
   // Remember only what the viewer opened or closed by hand (a click, or Enter/Space
   // on the row), so a stage opened by default closes again once it is completed.
@@ -896,12 +906,14 @@ details[open] > summary .chev { transform: rotate(45deg); }
 
     const y = window.scrollY;
     app.replaceChildren(...[
+      isSample ? el('p', { class: 'sample' }, t('sample')) : null,
       renderTop(p, all, done, stageStates),
       renderNow(p, all, done),
       p.stages.length ? renderStages(p, stageStates) : null,
       el('div', { class: 'grid2' }, renderTeam(all), renderForecast(p, all, stageStates), renderTools(p), renderDecisions(p), renderAdult(p), renderLearned(p), renderLater(p), renderDiary(p)),
       el('footer', { class: 'foot' },
         p.updated && el('span', null, t('updated', { date: formatDate(p.updated) })),
+        p.planVersion > 1 && el('span', null, t('planVersion', { n: p.planVersion })),
         el('span', null, p.apprentice ? t('apprenticeOn') : t('apprenticeOff')),
         canPoll && el('span', null, t('live'))
       )
@@ -913,8 +925,8 @@ details[open] > summary .chev { transform: rotate(45deg); }
     document.title = 'Game plan';
     app.replaceChildren(el('section', { class: 'panel empty' },
       el('h1', null, 'Non trovo i dati del piano'),
-      el('p', null, 'Questa pagina legge il file ', el('code', null, 'progress.js'), ' che sta nella sua stessa cartella. Chiedi a Claude di controllarlo o di ricrearlo.'),
-      el('p', { class: 'r-sub' }, 'Plan data not found. This page reads ', el('code', null, 'progress.js'), ' from its own folder. Ask Claude to check it or create it again.'),
+      el('p', null, 'Questa pagina legge il file ', el('code', null, DATA_FILE), ' che sta nella sua stessa cartella. Chiedi a Claude di controllarlo o di ricrearlo.'),
+      el('p', { class: 'r-sub' }, 'Plan data not found. This page reads ', el('code', null, DATA_FILE), ' from its own folder. Ask Claude to check it or create it again.'),
       detail ? el('p', { class: 'r-meta' }, detail) : null
     ));
   }
@@ -934,29 +946,33 @@ details[open] > summary .chev { transform: rotate(45deg); }
   function parseAssigned(text) {
     const a = text.indexOf('{');
     const b = text.lastIndexOf('}');
-    if (a < 0 || b <= a) throw new Error('progress.js: no data object found');
+    if (a < 0 || b <= a) throw new Error(DATA_FILE + ': no data object found');
     return JSON.parse(text.slice(a, b + 1));
   }
 
   function loadByFetch() {
-    return fetch('progress.js', { cache: 'no-store' })
-      .then((r) => { if (!r.ok) throw new Error('progress.js: HTTP ' + r.status); return r.text(); })
+    return fetch(DATA_FILE, { cache: 'no-store' })
+      .then((r) => { if (!r.ok) throw new Error(DATA_FILE + ': HTTP ' + r.status); return r.text(); })
       .then(parseAssigned);
   }
 
-  function reloadByScript() {
+  // A script element reads the file even when the page is opened from disk, where
+  // fetch is not allowed. `fresh` adds a changing query so a refresh is never cached.
+  function loadByScript(fresh, onDone) {
     const s = document.createElement('script');
-    s.src = 'progress.js?t=' + Date.now();
-    s.onload = () => { s.remove(); apply(window.GAME_PLAN); };
-    s.onerror = () => { s.remove(); };
+    s.src = fresh ? DATA_FILE + '?t=' + Date.now() : DATA_FILE;
+    s.onload = () => { s.remove(); onDone(window.GAME_PLAN); };
+    s.onerror = () => { s.remove(); onDone(null); };
     document.head.appendChild(s);
   }
 
-  if (!apply(window.GAME_PLAN)) {
-    loadByFetch().then(apply).catch((e) => renderMissing(String(e && e.message || e)));
-  }
+  loadByScript(false, (data) => {
+    if (!apply(data)) {
+      loadByFetch().then(apply).catch((e) => renderMissing(String(e && e.message || e)));
+    }
+  });
   if (canPoll) {
-    setInterval(() => { if (!document.hidden) reloadByScript(); }, 4000);
+    setInterval(() => { if (!document.hidden) loadByScript(true, apply); }, 4000);
   }
 })();
 </script>

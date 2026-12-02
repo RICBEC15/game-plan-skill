@@ -8,6 +8,7 @@
 4. The brief for a subagent
 5. The report to the developer after a task
 6. Concept cards and challenges (apprentice mode)
+7. The second plan (after an optimisation pass)
 
 ## 1. The plan the developer approves
 
@@ -221,6 +222,8 @@ Fields:
 | `milestones[].tasks[].done_when` | One plain sentence: what the developer will see when it works. |
 | `milestones[].tasks[].notes` | What changed along the way: a retry, a model or effort change, a surprise. |
 | `milestones[].tasks[].minutes`, `.tokens` | Optional, written when a task is done: how long its subagent ran and how many tokens it used, as the session reported them. |
+| `milestones[].tasks[].attempts` | Optional: how many times the task was run before it passed. Absent means once. |
+| `plan_version` | Optional: 1 for the first plan, raised by each approved optimisation pass. |
 | `adult[]` | Steps that need an adult: `text`, and `status` `pending` or `ok`. |
 | `later[]` | Ideas kept for a later version. |
 | `concepts[]` | Apprentice mode: `name`, `explained`, and the `task` where it came up. |
@@ -278,6 +281,9 @@ node "<skill>/scripts/update_progress.mjs" game-plan/progress.js <command>
 | `log "Abbiamo deciso di aggiungere un secondo livello."` | Add a diary line |
 | `add T2 T2.4 "Pausa automatica" sonnet medium --why "…" --done "…" --after T2.2` | Add a task to a stage (`--why` and `--done` are required; `--note` and `--log` are optional) |
 | `later "Un boss finale."` | Keep an idea for a later version |
+| `task T2.3 done --attempts 2 --ms … --tokens …` | Also record that the task needed a second attempt |
+| `edit T4.2 --title "Il menu con i comandi" --why "…" --done "…"` | Reword an open task, keeping its id. Refused for a finished task, like `assign` |
+| `revise --log "Piano versione 2: due missioni unite, una spostata prima."` | Mark an approved optimisation pass: raises the plan version and writes the diary line |
 
 **Spent and forecast.** The check script and the dashboard both show what the
 finished tasks cost and a forecast for the rest, as a range of time and of tokens.
@@ -460,3 +466,63 @@ then checking is how the idea sticks.
 
 Never make progress wait for a challenge. If their change breaks something, help
 them undo it and treat it as a find, not a mistake.
+
+## 7. The second plan (after an optimisation pass)
+
+What the developer and the adult approve is a short document about the difference,
+not the whole plan again. In plan mode it goes in the plan file; otherwise it is
+shown in chat. Headings in Italian here; in English: "What we learned in stage 1",
+"What changes", "How much work is left", "The stages that are left".
+
+```markdown
+# <Titolo del gioco> — piano, versione 2
+
+## Cosa abbiamo imparato nella tappa 1
+- <three or four plain sentences: what worked, what surprised us>
+
+## Cosa cambia
+| Missione | Prima | Adesso | Perché |
+|---|---|---|---|
+| T3.2 e T3.3 | Due missioni di Sonnet | Una missione sola | Sono piccole e toccano gli stessi file |
+
+Tutto il resto resta com'era.
+
+## Quanto lavoro resta
+| | Prima | Adesso |
+|---|---|---|
+| Missioni | 14 | 13 |
+| Tempo degli aiutanti | circa … | circa … |
+| Token (per l'adulto) | circa … | circa … |
+
+## Le tappe che restano
+<the stage tables of the first plan's format, only for stages not finished>
+
+---
+
+## Scheda tecnica, versione 2
+
+### Evidence
+<the measurements in short, the review's verdict and decisions, what the developer
+said after playing>
+
+### Changes
+<for each changed task: old and new model and effort with the three scores, and
+what changes in its spec>
+```
+
+"Prima" and "Adesso" in the forecast are the ranges the check script printed before
+and after the change. When the pass finds nothing to change, the document says so
+in two sentences and shows the forecast once: there is nothing to approve.
+
+After approval:
+
+- `PLAN.md`: replace the tables and entries of the changed stages, and add the
+  version to a `### Plan history` list at the top of the technical sheet (version,
+  date, one line of evidence, one line per change). Finished stages stay as they
+  were written.
+- `progress.js`: change the open tasks with the update script's `add`, `edit` and
+  `assign`; they refuse finished tasks, which keeps the rule below. Then
+  `revise --log "Piano versione 2: <what changes, in plain words>"` raises
+  `plan_version` and writes the diary line. The dashboard shows the version.
+- Ids: finished tasks never change. A new task gets a new id. A merged task keeps
+  the id of the first of the two; the other id is retired, not reused.

@@ -3,10 +3,15 @@
 // work has cost so far and a forecast for what is left.
 //
 //   node check_progress.mjs [path/to/progress.js]
+//   node check_progress.mjs [path/to/progress.js] --evidence
 //   node check_progress.mjs --forecast haiku=2 sonnet=11 opus=6
+//   node check_progress.mjs path/to/progress.js --forecast sonnet=2
 //
-// The second form needs no file: it forecasts a plan from its task counts, for use
-// while the plan is still being written.
+// --evidence adds what a re-planning pass needs: how every finished task went
+// against the typical ranges, and what that suggests for the tasks still open.
+// --forecast with no file forecasts a plan from its task counts, for use while the
+// plan is still being written. With a file it says what those tasks would add to the
+// project, using the project's own measurements where it has enough of them.
 //
 // Exit code 0: the file is usable (warnings may still be printed).
 // Exit code 1: the dashboard would be wrong or empty; fix the errors listed.
@@ -34,7 +39,11 @@ const minutesText = (lo, hi) => {
   const hours = b >= 90 ? ` (about ${(lo / 60).toFixed(1)}-${(hi / 60).toFixed(1)} h)` : '';
   return `${a}-${b} min${hours}`;
 };
-const tokensText = (lo, hi) => `${(lo / 1e6).toFixed(1)}-${(hi / 1e6).toFixed(1)}M tokens`;
+// Two decimals for small amounts, so one task does not read "0.1-0.1M".
+const tokensText = (lo, hi) => {
+  const digits = hi < 5e5 ? 2 : 1;
+  return `${(lo / 1e6).toFixed(digits)}-${(hi / 1e6).toFixed(digits)}M tokens`;
+};
 
 /** Sum the per-task ranges over a list of models. */
 function forecast(models, rates) {
@@ -51,24 +60,38 @@ function forecast(models, rates) {
   return total;
 }
 
-// ---------- forecast from counts, before any file exists ----------
-if (process.argv[2] === '--forecast') {
+const cliArgs = process.argv.slice(2);
+const wantsEvidence = cliArgs.includes('--evidence');
+const wantsForecast = cliArgs.includes('--forecast');
+// With --forecast, an argument with "=" is a task count, never the file.
+const givenFile = cliArgs.find((arg) => !arg.startsWith('--') && !(wantsForecast && arg.includes('=')));
+
+/** Read "haiku=2 sonnet=11" from the command line; exit with a usage line on anything else. */
+function readCounts() {
   const counts = {};
-  for (const arg of process.argv.slice(3)) {
+  for (const arg of cliArgs) {
+    if (arg.startsWith('--') || arg === givenFile) continue;
     const m = /^(haiku|sonnet|opus)=(\d+)$/.exec(arg);
     if (!m) {
       console.error(`check_progress: cannot read "${arg}". Use: --forecast haiku=2 sonnet=11 opus=6`);
       process.exit(2);
     }
-    counts[m[1]] = Number(m[2]);
+    counts[m[1]] = (counts[m[1]] || 0) + Number(m[2]);
   }
   const models = MODELS.flatMap((m) => Array(counts[m] || 0).fill(m));
   if (!models.length) {
     console.error('check_progress: give at least one count, for example: --forecast sonnet=5 opus=2');
     process.exit(2);
   }
+  return { counts, models };
+}
+const added = wantsForecast ? readCounts() : null;
+
+// ---------- forecast from counts, before any file exists ----------
+if (added && !givenFile) {
+  const { counts, models } = added;
   const f = forecast(models, FORECAST_DEFAULTS);
-  console.log(`Forecast for ${f.count} tasks (${MODELS.map((m) => `${m} ${counts[m] || 0}`).join(', ')}):`);
+  console.log(`Forecast for ${f.count} ${f.count === 1 ? 'task' : 'tasks'} (${MODELS.map((m) => `${m} ${counts[m] || 0}`).join(', ')}):`);
   console.log(`  ${minutesText(...f.minutes)} of subagent work, ${tokensText(...f.tokens)}.`);
   const perTask = (m) => {
     const r = FORECAST_DEFAULTS[m];
@@ -79,7 +102,7 @@ if (process.argv[2] === '--forecast') {
   process.exit(0);
 }
 
-const file = process.argv[2] || 'game-plan/progress.js';
+const file = givenFile || 'game-plan/progress.js';
 const errors = [];
 const warnings = [];
 const err = (m) => errors.push(m);
@@ -144,6 +167,9 @@ if (plan.schema !== 1) err('"schema" must be 1.');
 if (!filled(plan.language)) err('"language" is missing (for example "it" or "en").');
 if (!/^\d{4}-\d{2}-\d{2}$/.test(plan.updated || '')) err('"updated" must be a date written as YYYY-MM-DD.');
 if (typeof plan.apprentice !== 'boolean') err('"apprentice" must be true or false.');
+if (plan.plan_version !== undefined && !(Number.isInteger(plan.plan_version) && plan.plan_version >= 1)) {
+  err(`"plan_version" must be a whole number, 1 or more (found ${JSON.stringify(plan.plan_version)}).`);
+}
 if (!plan.game || !filled(plan.game.title)) err('"game.title" is missing.');
 if (!plan.game || !filled(plan.game.pitch)) warn('"game.pitch" is empty: the dashboard has no one-sentence description of the game.');
 if (!filled(plan.next)) warn('"next" is empty: the dashboard cannot say what happens next.');
@@ -221,6 +247,9 @@ stages.forEach((m, i) => {
     }
     if (k.tokens !== undefined && !(Number.isInteger(k.tokens) && k.tokens >= 0)) {
       err(`${kt}: "tokens" must be a whole number, zero or more (found ${JSON.stringify(k.tokens)}).`);
+    }
+    if (k.attempts !== undefined && !(Number.isInteger(k.attempts) && k.attempts >= 1)) {
+      err(`${kt}: "attempts" must be a whole number, 1 or more (found ${JSON.stringify(k.attempts)}).`);
     }
 
     if (filled(k.title) && k.title.length > 70) warn(`${kt}: the title is ${k.title.length} characters long; keep it under 70.`);
@@ -319,6 +348,50 @@ if (open.length) {
   const f = forecast(open.map((k) => k.model), rates);
   lines.push(`Forecast, everything left (${f.count} tasks): ${minutesText(...f.minutes)}, ${tokensText(...f.tokens)}.`);
   lines.push(`Forecast basis: ${ownModels.length ? `this project's own measurements for ${ownModels.join(', ')}; ` : ''}typical values for ${MODELS.filter((m) => !ownModels.includes(m)).join(', ') || 'none'}. Subagents only: the main session's work is extra.`);
+}
+if (added) {
+  const extra = forecast(added.models, rates);
+  const after = forecast([...open.map((k) => k.model), ...added.models], rates);
+  const what = MODELS.filter((m) => added.counts[m]).map((m) => `${m} ${added.counts[m]}`).join(', ');
+  lines.push(`If ${extra.count === 1 ? '1 task is' : `${extra.count} tasks are`} added (${what}): ${minutesText(...extra.minutes)} and ${tokensText(...extra.tokens)} more. Everything left would then be ${after.count} tasks: ${minutesText(...after.minutes)}, ${tokensText(...after.tokens)}.`);
+}
+
+// ---------- evidence for a re-planning pass ----------
+if (wantsEvidence) {
+  const finished = tasks.filter((k) => k.status === 'done' && MODELS.includes(k.model));
+  const signals = [];
+  lines.push('');
+  lines.push(`Evidence for re-planning (plan version ${plan.plan_version || 1}):`);
+  lines.push(`Finished tasks (${finished.length}):`);
+  for (const k of finished) {
+    const typical = FORECAST_DEFAULTS[k.model].minutes;
+    const attempts = k.attempts || 1;
+    let timing = 'not measured';
+    if (typeof k.minutes === 'number') {
+      const where = k.minutes < typical[0] ? 'under' : k.minutes > typical[1] ? 'over' : 'within';
+      timing = `${k.minutes} min (${where} the typical ${typical[0]}-${typical[1]})`;
+      if (where === 'over') signals.push(`${k.id} ran over the typical time for ${k.model}: tasks like it may need splitting.`);
+      if (where === 'under' && k.model !== 'haiku') signals.push(`${k.id} finished under the typical time for ${k.model}: tasks like it may be small enough to merge, or to go one step lighter.`);
+    }
+    const tokens = Number.isInteger(k.tokens) ? `${(k.tokens / 1e6).toFixed(2)}M tokens` : 'tokens not measured';
+    lines.push(`  ${k.id}  ${k.model}/${k.effort}  ${timing}, ${tokens}, attempts ${attempts}${filled(k.notes) ? `\n      notes: ${k.notes}` : ''}`);
+    if (attempts > 1) signals.push(`${k.id} needed ${attempts} attempts at ${k.model}/${k.effort}: tasks like it may need one step more.`);
+  }
+  for (const m of MODELS) {
+    const mine = finished.filter((k) => k.model === m);
+    if (!mine.length) continue;
+    const firstTime = mine.filter((k) => (k.attempts || 1) === 1).length;
+    lines.push(`  ${m}: ${mine.length} finished, ${firstTime} at the first attempt.`);
+  }
+  const openAll = tasks.filter((k) => k.status !== 'done');
+  const mix = {};
+  for (const k of openAll) mix[`${k.model}/${k.effort}`] = (mix[`${k.model}/${k.effort}`] || 0) + 1;
+  lines.push(`Open tasks (${openAll.length}): ${Object.entries(mix).map(([key, n]) => `${key} ${n}`).join(', ') || 'none'}.`);
+  for (const k of openAll) lines.push(`  ${k.id}  ${k.model}/${k.effort}  ${k.title}`);
+  lines.push('Signals from the measurements:');
+  if (signals.length) for (const s of signals) lines.push(`  - ${s}`);
+  else lines.push('  - none: the finished tasks ran inside the typical ranges, at the first attempt.');
+  lines.push('The measurements are only part of the evidence: add the review report, the notes above and what the developer said after playing.');
 }
 
 finish(lines.join('\n'));

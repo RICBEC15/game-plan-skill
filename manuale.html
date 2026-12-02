@@ -205,6 +205,7 @@ details > :last-child { margin-bottom: 0; }
     <li><a href="#dashboard">La dashboard</a></li>
     <li><a href="#costruzione">Mentre il gioco si costruisce</a></li>
     <li><a href="#comandi">Comandi e frasi utili</a></li>
+    <li><a href="#chiedere">Come chiedere bene</a></li>
     <li><a href="#apprendista">L'apprendista</a></li>
   </ol>
   <div class="part">Per l'adulto</div>
@@ -226,7 +227,7 @@ details > :last-child { margin-bottom: 0; }
   <div class="eyebrow">Skill per Claude Code</div>
   <h1>Manuale di game-plan</h1>
   <p class="lead">Dall'idea di un gioco per browser a un piano approvato, una dashboard che mostra l'avanzamento e un gioco finito, lavorando con uno sviluppatore di circa dodici anni.</p>
-  <p class="meta">Aggiornato al 1 dicembre 2026 · pagina della dashboard versione 3 · funziona senza internet</p>
+  <p class="meta">Aggiornato al 2 dicembre 2026 · pagina della dashboard versione 5 · funziona senza internet</p>
 </header>
 
 <p class="part-title">Parte 1 · Per chi crea il gioco</p>
@@ -257,6 +258,17 @@ details > :last-child { margin-bottom: 0; }
   <div class="kid">
     <p><b>Non serve un'idea perfetta.</b> Bastano una o due frasi. Le cose che mancano te le chiede Claude, e quello che non sai lo può decidere lui: c'è sempre la risposta "Scegli tu".</p>
   </div>
+  <h3>Il giro guidato</h3>
+  <p>Se è la prima volta, scrivi solo <code>/game-plan</code>, senza nient'altro. Claude ti propone un <b>giro guidato</b>: sei passi brevi, un paio di minuti, per vedere cosa sa fare la skill.</p>
+  <ol>
+    <li><b>Tu sei il regista</b>: chi decide e chi costruisce.</li>
+    <li><b>Le domande</b>: come Claude capisce la tua idea. Puoi anche provare con un'idea vera.</li>
+    <li><b>La squadra e il piano</b>: i tre aiutanti, le tappe, quanto lavoro è.</li>
+    <li><b>La dashboard</b>: ne vedi una vera, con un gioco di esempio.</li>
+    <li><b>Mentre si costruisce</b>: i resoconti, le revisioni, le idee nuove.</li>
+    <li><b>Imparare, e le parole da ricordare</b>: l'apprendista e i comandi.</li>
+  </ol>
+  <p>A ogni passo scegli se andare avanti, saltare alla fine o fermarti. Il giro non costruisce e non cambia niente nella cartella. Lo ritrovi quando vuoi con <code>/game-plan tutorial</code>.</p>
 </section>
 
 <section class="card" id="fasi">
@@ -374,12 +386,38 @@ details > :last-child { margin-bottom: 0; }
     <p><b>Per aprire il gioco</b> non fare doppio clic su <code>index.html</code>: vedresti solo il titolo. Fai doppio clic sul file di avvio (su Windows <code>avvia-gioco.cmd</code>), oppure chiedi a Claude "fammi provare il gioco".</p>
   </div>
   <div class="kid">
-    <p><b>Mentre aspetti</b> puoi giocare a quello che già funziona. Se ti viene un'idea nuova, dilla: Claude la aggiunge al piano oppure la mette in "Un giorno, magari", così non si perde.</p>
+    <p><b>Mentre aspetti</b> puoi giocare a quello che già funziona. Se ti viene un'idea nuova, dilla: Claude ti spiega cosa cambierebbe nel gioco, poi la aggiunge al piano oppure la mette in "Un giorno, magari", così non si perde.</p>
   </div>
   <h3>Le revisioni</h3>
   <p>Alla fine di ogni tappa un aiutante rilegge tutto il codice con occhi nuovi. Corregge i difetti piccoli e propone i miglioramenti più grandi. Claude decide con te cosa farne: una missione in più, una modifica a una missione futura, oppure "più avanti".</p>
+  <h3>Il secondo piano</h3>
+  <p>Il primo piano si scrive prima che esista una riga di codice. Finita la prima tappa, invece, si sa come sono andate le cose: quanto ci hanno messo davvero gli aiutanti, quali missioni sono riuscite al primo colpo, cosa ha trovato la revisione, come ti sembra il gioco quando ci giochi.</p>
+  <p>A quel punto Claude ti propone di rivedere il resto del piano. Puoi anche chiederlo tu, tra una tappa e l'altra, con <code>/game-plan ottimizza</code>. Succedono quattro cose:</p>
+  <ol>
+    <li><b>Raccoglie le prove</b>: tempi e token misurati, tentativi, esito della revisione, quello che hai detto dopo aver giocato.</li>
+    <li><b>Riscrive le tappe che restano</b>: cambia aiutante o impegno dove serve, unisce le missioni troppo piccole, divide quelle troppo grandi, ne sposta o ne aggiunge qualcuna, anche per rendere il gioco più fluido o il codice più ordinato.</li>
+    <li><b>Ti mostra cosa cambia e perché</b>, con la stima di tempo e token di prima e di adesso, una accanto all'altra.</li>
+    <li><b>Aspetta il tuo sì</b>, come per il primo piano. Solo dopo aggiorna piano e dashboard, che da lì in poi mostra "Piano versione 2".</li>
+  </ol>
+  <div class="kid">
+    <p><b>Le missioni già fatte non si toccano.</b> E se le prove dicono che il piano va bene così, Claude lo dice e non cambia niente: non inventa risparmi che non ci sono.</p>
+  </div>
   <h3>Cambiare idea</h3>
-  <p>Si può sempre. Dillo con parole tue: "voglio aggiungere un boss", "preferisco tre vite". Claude ti fa una o due domande, aggiorna piano e dashboard, e ti chiede conferma prima di costruire.</p>
+  <p>Si può sempre, e decidi tu. Dillo con parole tue: "voglio aggiungere un boss", "preferisco tre vite". Prima di toccare il piano, Claude ti risponde come farebbe un collega in uno studio di giochi:</p>
+  <ol>
+    <li><b>Ripete l'idea</b> in una frase, così lo correggi subito se ha capito male.</li>
+    <li><b>Ti spiega cosa cambia</b>, guardando tre cose: <b>per chi gioca</b> (più difficile? più veloce? più cose da capire?), <b>per il gioco che c'è già</b> (quali parti finite vanno riaperte, e cosa serve perché l'idea funzioni) e <b>per il lavoro</b> (quante missioni in più e quanto tempo).</li>
+    <li><b>Ti propone al massimo due miglioramenti</b>, ognuno con il suo perché. Se l'idea va bene così, te lo dice e non ne inventa.</li>
+    <li><b>Scegli tu</b>: l'idea com'è, con un miglioramento, oppure "più avanti".</li>
+  </ol>
+  <p>Un esempio, nel gioco della biglia sul ghiaccio. Tu scrivi: "Voglio aggiungere dei nemici che inseguono la biglia". Claude risponde più o meno così:</p>
+  <div class="kid">
+    <p><b>Per chi gioca:</b> il gioco diventa più teso. Oggi il pericolo è solo cadere; con i nemici bisogna anche scappare.</p>
+    <p><b>Per il gioco che c'è già:</b> le isole sono strette, quindi un nemico che ti spinge ti fa cadere subito. Serve anche un modo per liberarsene, altrimenti chi gioca si sente in trappola.</p>
+    <p><b>Per il lavoro:</b> sono circa 3 missioni in più. Starebbero bene dopo la tappa 2, quando il livello esiste.</p>
+    <p><b>Ti propongo</b> di cominciare con un solo nemico lento su un'isola larga, perché così capiamo subito se è divertente prima di metterne tanti.</p>
+  </div>
+  <p>Poi Claude ti fa una o due domande se serve, aggiorna piano e dashboard, e ti chiede conferma prima di costruire. Per una modifica piccola, come un colore o un numero, non c'è tutto questo: la fa e te lo dice in una frase.</p>
 </section>
 
 <section class="card" id="comandi">
@@ -389,12 +427,17 @@ details > :last-child { margin-bottom: 0; }
       <thead><tr><th>Scrivi</th><th>Succede</th></tr></thead>
       <tbody>
         <tr><td><code>/game-plan</code> seguito dall'idea</td><td>Comincia un piano nuovo.</td></tr>
-        <tr><td><code>/game-plan</code> oppure <code>/game-plan continua</code></td><td>Riprende dal punto in cui eravate.</td></tr>
+        <tr><td><code>/game-plan</code> da solo</td><td>Ti propone cosa fare: riprendere il gioco, il giro guidato, vedere lo stato. In una cartella senza gioco propone per primo il giro guidato.</td></tr>
+        <tr><td><code>/game-plan continua</code></td><td>Riprende dal punto in cui eravate.</td></tr>
+        <tr><td><code>/game-plan tutorial</code></td><td>Il giro guidato: sei passi brevi per vedere cosa sa fare la skill. Non costruisce e non cambia niente.</td></tr>
         <tr><td><code>/game-plan stato</code></td><td>Ti dice a che punto siete e apre la dashboard.</td></tr>
+        <tr><td><code>/game-plan ottimizza</code></td><td>Tra una tappa e l'altra, rivede il resto del piano con quello che si è imparato e ti propone la versione nuova.</td></tr>
+        <tr><td><code>/game-plan manuale</code></td><td>Apre questo manuale.</td></tr>
         <tr><td><code>/game-plan apprendista off</code></td><td>Spegne spiegazioni e sfide.</td></tr>
         <tr><td><code>/game-plan apprendista on</code></td><td>Le riaccende.</td></tr>
         <tr><td>"A che punto siamo?"</td><td>Come <code>stato</code>.</td></tr>
-        <tr><td>"Voglio aggiungere…"</td><td>Cambia il piano, dopo la tua conferma.</td></tr>
+        <tr><td>"Voglio aggiungere…"</td><td>Claude ti spiega cosa cambia nel gioco e come migliorare l'idea. Il piano cambia dopo la tua conferma.</td></tr>
+        <tr><td>"Come funziona?" · "Cosa sai fare?"</td><td>Come <code>tutorial</code>.</td></tr>
         <tr><td>"Spiegamelo da esperti"</td><td>Claude spiega la stessa cosa con più dettagli.</td></tr>
         <tr><td>"Cambia il titolo in…"</td><td>Cambia il nome del gioco, quando vuoi.</td></tr>
         <tr><td>"Scegli tu"</td><td>Decide Claude, e ti dice perché.</td></tr>
@@ -403,12 +446,39 @@ details > :last-child { margin-bottom: 0; }
   </div>
 </section>
 
+<section class="card" id="chiedere">
+  <h2>Come chiedere bene</h2>
+  <p>Una richiesta a Claude si chiama anche <i>prompt</i>. Più è precisa, più il risultato viene giusto al primo colpo. Le richieste migliori dicono cinque cose:</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parte</th><th>Risponde a</th><th>Esempio</th></tr></thead>
+      <tbody>
+        <tr><td><b>Cosa</b></td><td>Cosa deve succedere sullo schermo</td><td>"La biglia fa un salto"</td></tr>
+        <tr><td><b>Quando</b></td><td>In quale momento o situazione</td><td>"quando premo SPAZIO, solo se tocca terra"</td></tr>
+        <tr><td><b>Quanto</b></td><td>I numeri</td><td>"alto come due biglie"</td></tr>
+        <tr><td><b>Cosa resta uguale</b></td><td>Cosa non deve cambiare</td><td>"la velocità di lato non cambia"</td></tr>
+        <tr><td><b>Come capisco che va</b></td><td>Come farai a controllare</td><td>"riesco a saltare il buco tra le prime due isole"</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Non devi scriverle sempre tutte. Se ne manca una, Claude te la chiede oppure decide lui e te lo dice. Con l'apprendista acceso, ogni tanto ti mostra come la stessa richiesta poteva essere più completa:</p>
+  <div class="kid">
+    <p><b>Per chiedere ancora meglio.</b> Hai scritto: "fai i nemici più forti". Con un numero arrivo prima a quello che hai in mente: "I nemici resistono a 3 colpi invece di 1, ma solo dal secondo livello". Così non devo indovinare quanto più forti, e tu sai già cosa controllare.</p>
+  </div>
+  <ul>
+    <li><b>Prima il lavoro, poi il consiglio.</b> Claude non ti fa riscrivere una richiesta prima di ascoltarla: capisce, comincia, e solo dopo ti dice come chiedere ancora meglio.</li>
+    <li><b>Uno alla volta, e non sempre.</b> Un consiglio per richiesta, più o meno una volta su tre, e mai mentre stai provando tante cose di fila.</li>
+    <li><b>Conta solo il risultato.</b> Claude non corregge come scrivi, né gli errori di battitura.</li>
+    <li><b>Anche i complimenti insegnano.</b> Quando una richiesta ha già tutto, te lo dice, e ti dice quale parte è stata utile.</li>
+  </ul>
+</section>
+
 <section class="card" id="apprendista">
   <h2>L'apprendista</h2>
   <p>È il modo "imparo mentre costruisco". Si accende e si spegne quando vuoi, e non cambia la qualità del codice.</p>
   <ul>
-    <li><b>Acceso.</b> Dopo una missione che introduce un'idea nuova arriva una scheda di quattro righe: cosa hai scoperto, cos'è, dove si trova nel codice. A volte c'è anche una sfida facoltativa: cambiare un numero nel file <code>config.js</code> e vedere cosa succede.</li>
-    <li><b>Spento.</b> Niente schede e niente sfide. Restano i resoconti brevi, perché il regista sei sempre tu.</li>
+    <li><b>Acceso.</b> Dopo una missione che introduce un'idea nuova arriva una scheda di quattro righe: cosa hai scoperto, cos'è, dove si trova nel codice. A volte c'è anche una sfida facoltativa: cambiare un numero nel file <code>config.js</code> e vedere cosa succede. E ogni tanto un consiglio su <a href="#chiedere">come chiedere bene</a>.</li>
+    <li><b>Spento.</b> Niente schede, niente sfide e niente consigli su come chiedere. Restano i resoconti brevi e le spiegazioni quando proponi una modifica, perché il regista sei sempre tu.</li>
   </ul>
   <div class="kid">
     <p><b>Una sfida è sempre sicura.</b> Si cambia un numero, un colore o una scritta. Se qualcosa si rompe, Claude ti aiuta a tornare indietro: ogni missione è salvata.</p>
@@ -586,8 +656,8 @@ details > :last-child { margin-bottom: 0; }
     <table>
       <thead><tr><th>Strumento</th><th>A cosa serve</th></tr></thead>
       <tbody>
-        <tr><td><code>check_progress.mjs</code></td><td>Controlla <code>progress.js</code> (errori, campi mancanti, scelte di modello sospette), riassume a che punto è il progetto, quanto è stato speso e quanto manca. Con <code>--forecast</code> prevede un piano dal numero di missioni per aiutante.</td></tr>
-        <tr><td><code>update_progress.mjs</code></td><td>Cambia lo stato di una missione, il modello o l'impegno, il diario, l'apprendista; registra tempo e token di una missione finita; aggiunge missioni e idee "per dopo". Evita di modificare i dati a mano.</td></tr>
+        <tr><td><code>check_progress.mjs</code></td><td>Controlla <code>progress.js</code> (errori, campi mancanti, scelte di modello sospette), riassume a che punto è il progetto, quanto è stato speso e quanto manca. Con <code>--forecast</code> prevede un piano dal numero di missioni per aiutante; se gli si dà anche il file del progetto, dice quanto aggiungerebbero quelle missioni a quello che resta.</td></tr>
+        <tr><td><code>update_progress.mjs</code></td><td>Cambia lo stato di una missione, il modello o l'impegno, il diario, l'apprendista; registra tempo, token e tentativi di una missione finita; aggiunge missioni e idee "per dopo"; riscrive una missione non ancora iniziata e segna una nuova versione del piano. Evita di modificare i dati a mano, e rifiuta di toccare le missioni già fatte.</td></tr>
         <tr><td><code>serve_dashboard.mjs</code></td><td>Mostra la dashboard su <code>http://localhost</code>, solo per questo computer, quando un'anteprima non riesce a leggere i file locali.</td></tr>
         <tr><td><code>npm_facts.mjs</code></td><td>Per ogni libreria legge oggi versione, età, licenza, sito ufficiale, compatibilità con il Node.js installato e la versione da fissare. Solo lettura.</td></tr>
       </tbody>
@@ -596,9 +666,14 @@ details > :last-child { margin-bottom: 0; }
   <p>Esempi, con <code>&lt;skill&gt;</code> al posto della cartella della skill:</p>
   <pre><code>node "&lt;skill&gt;/scripts/check_progress.mjs" game-plan/progress.js
 node "&lt;skill&gt;/scripts/check_progress.mjs" --forecast haiku=2 sonnet=11 opus=6
+node "&lt;skill&gt;/scripts/check_progress.mjs" game-plan/progress.js --forecast sonnet=1
 node "&lt;skill&gt;/scripts/update_progress.mjs" game-plan/progress.js task T2.1 done --ms 128353 --tokens 125621 --log "Le meteore cadono."
 node "&lt;skill&gt;/scripts/serve_dashboard.mjs" game-plan 4777
 node "&lt;skill&gt;/scripts/npm_facts.mjs" three vite</code></pre>
+  <p>La pagina della dashboard sa mostrare anche il gioco di esempio incluso nella skill: è quello che si vede nel giro guidato. Per aprirlo a mano, avvia il primo comando e poi apri l'indirizzo sotto:</p>
+  <pre><code>node "&lt;skill&gt;/scripts/serve_dashboard.mjs" "&lt;skill&gt;/assets" 4778
+http://localhost:4778/dashboard.html?data=progress.example.js</code></pre>
+  <p>Dopo <code>?data=</code> va solo il nome di un file che sta nella stessa cartella della pagina. Senza, la pagina legge <code>progress.js</code> come sempre.</p>
 </section>
 
 <section class="card" id="personalizzare">
@@ -614,6 +689,8 @@ node "&lt;skill&gt;/scripts/npm_facts.mjs" three vite</code></pre>
         <tr><td>Come cerca e valuta le librerie</td><td><code>references/research-playbook.md</code></td></tr>
         <tr><td>Il formato del piano, dei dati e delle istruzioni agli aiutanti</td><td><code>references/plan-format.md</code></td></tr>
         <tr><td>Gli standard di qualità del codice</td><td><code>references/quality-bar.md</code></td></tr>
+        <tr><td>Come risponde alle idee del ragazzo, e i consigli su come chiedere</td><td><code>references/coaching.md</code></td></tr>
+        <tr><td>I passi del giro guidato</td><td><code>references/tutorial.md</code></td></tr>
         <tr><td>L'aspetto della dashboard</td><td><code>assets/dashboard.html</code></td></tr>
       </tbody>
     </table>
@@ -632,6 +709,7 @@ node "&lt;skill&gt;/scripts/npm_facts.mjs" three vite</code></pre>
     <li><b>La pagina pubblicata su claude.ai</b> è stata pubblicata con i suoi dati, ma non è stato possibile guardarla da una sessione collegata. Al primo uso, controlla che mostri il piano.</li>
     <li><b>Tempi e costi</b> vengono da due giochi piccoli e da un solo computer.</li>
     <li><b>La skill è stata provata</b> su un gioco 2D completo e sulla prima tappa di un gioco 3D. Giochi molto più grandi non sono stati provati.</li>
+    <li><b>Il giro guidato, le risposte alle idee nuove e i consigli su come chiedere</b> sono stati provati "a secco": un aiutante ha seguito le istruzioni e ha scritto i messaggi, senza costruire niente. Non sono ancora stati provati in una conversazione vera con un ragazzo.</li>
     <li><b>Le catture dello schermo dentro l'app</b> possono mostrare un gioco spostato o tagliato anche quando è corretto. Per questo la skill cerca sempre una seconda prova prima di rimandare indietro una missione.</li>
     <li><b>Il motore fisico non si comporta sempre come ci si aspetta.</b> In una prova l'attrito non rallentava una biglia che rotola. La skill ora misura questi comportamenti prima di pianificarci sopra.</li>
   </ul>

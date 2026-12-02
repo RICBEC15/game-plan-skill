@@ -1,7 +1,7 @@
 ---
 name: game-plan
 description: Plan, then steer, a browser (HTML/JavaScript) game project for a young developer, 2D or 3D, with or without libraries such as Three.js, Babylon.js or Phaser. Asks a few simple questions to understand the idea, states its assumptions and explains each one, researches current libraries and tools on the web and proposes them with reasons, writes a staged plan in which every sub-task is assigned the right model (Haiku, Sonnet or Opus) and effort level, builds a visual progress dashboard (a local HTML page, optionally a claude.ai artifact), then delegates each sub-task to a subagent on that model and keeps the dashboard current. Talks to the developer in simple words suited to a 12-year-old while keeping code professional. Use this skill whenever someone wants to plan, start, design or continue a browser game ("voglio fare un gioco", "pianifica il mio gioco", "facciamo un gioco 3D", "plan my game", "let's make a game", a game idea involving canvas, WebGL, Three.js or Phaser), when plan mode is entered in a game project, when asked which model or effort a game task needs, when asked where the game stands ("a che punto siamo?", "apri la dashboard"), or to switch apprentice mode ("apprendista on/off"). Use it even when no plan is mentioned: a game idea without a plan is the trigger.
-argument-hint: "[idea del gioco | continua | stato | apprendista on|off]"
+argument-hint: "[idea del gioco | continua | stato | ottimizza | tutorial | manuale | apprendista on|off]"
 ---
 
 # Game Plan
@@ -30,10 +30,14 @@ Arguments: `$ARGUMENTS`
 | Situation | Do this |
 |---|---|
 | A game idea, and the project has no `game-plan/` folder | New plan: phases 1 to 7 |
-| No arguments or `continua`, and `game-plan/progress.js` exists | Resume (see "Coming back to a project") |
+| `continua`, and `game-plan/progress.js` exists | Resume (see "Coming back to a project") |
+| No arguments | Offer choices, and the tutorial is always one of them. With a game in the folder: read `progress.js`, run the check script, say where the game stands in two sentences, then offer to resume (first choice), the tutorial, or the status. With no game here: offer the tutorial first, then a new game (they tell the idea) or the manual. If nobody chooses, build nothing: with a game, say where it stands and open the dashboard; with none, say in one line how to start (the command followed by the idea, or `/game-plan tutorial`) |
+| `tutorial`, "come funziona?", "cosa sai fare?" | Run the tutorial (see "The tutorial") |
 | `stato`, `status`, "a che punto siamo?" | Say where the project stands in three lines and open the dashboard |
+| `manuale`, `aiuto`, "mi fai vedere il manuale?" | Open `${CLAUDE_SKILL_DIR}/manuale.html` for them with whatever the session offers for showing a page or sending a file, or say where it is so they can double-click it. Then say in two lines what it contains: a part for who makes the game and a part for the adult. It is written for people, so do not load it to learn how to work; these instructions are the source |
 | `apprendista on` or `apprendista off` | Switch apprentice mode (see "Apprentice mode") |
 | A change of idea in a planned project | See "Changing the plan" |
+| `ottimizza`, `ripianifica`, "facciamo un secondo piano", "rivediamo il piano" | See "Optimising the plan after a stage" |
 | A question about which model or effort a task needs | Answer from [references/model-effort-guide.md](references/model-effort-guide.md) |
 
 ## The shape of the work
@@ -259,7 +263,7 @@ Then, for each task in plan order:
    element's size and position) before sending the task back: capture tools can be
    wrong too, and a correct task sent back costs a whole round.
 4. **If it fails,** follow the escalation steps in the model guide, and record what
-   you changed in the task's `notes`.
+   you changed in the task's `notes` and how many attempts it took (`--attempts`).
 5. **Finish.** Set the task to `done`, add a line to the log, commit, and give the
    developer the three-part report: what is new, how to try it, what comes next.
    When the session reported how long the subagent ran and how many tokens it used,
@@ -272,9 +276,9 @@ updating `progress.js`) are done directly.
 
 **While a task runs.** Say roughly how long the wait is, because the developer is
 watching. As a guide from two real small games: a Haiku task under a minute, a
-Sonnet task two to seven minutes, an Opus task at high effort four to twelve. Use a long
-wait well: let the developer play what already works, or give the concept card of
-the previous task. Never fill it with questions that could change the task in
+Sonnet task two to seven minutes, an Opus task at high effort four to twelve. Use a
+long wait well: let the developer play what already works, or give the concept card
+of the previous task. Never fill it with questions that could change the task in
 flight.
 
 **When a check fails after a task.** Find out whose fault it is before choosing who
@@ -294,6 +298,11 @@ At the end of each stage: let the developer play, ask one or two questions about
 it feels, and adjust the next stage with what they say. New tasks get a model and an
 effort like every other task. Publish the dashboard again if it has a link.
 
+At the end of the first stage, offer the optimisation pass in one line ("Adesso che
+sappiamo come va, vuoi che riveda il resto del piano?"). After later stages offer it
+only when something moved: a retry, a review that overturned an assumption, a
+forecast that changed, new wishes from the developer.
+
 When a step needs an adult, stop there, say plainly what is needed and why, and
 carry on with anything that does not depend on it.
 
@@ -305,9 +314,13 @@ chose otherwise. It can be switched at any moment with "apprendista on" or
 
 - **On.** After a task that introduced an idea, give one short concept card and, when
   there is a safe one, an optional challenge in `config.js`. Record the concept so
-  the dashboard shows it. Formats are in the plan-format reference.
-- **Off.** No cards and no challenges. The three-part report after each task stays,
-  because the developer still directs the game.
+  the dashboard shows it. Formats are in the plan-format reference. Also, when a
+  request of theirs left out something you had to ask or guess, show once how to
+  ask so the result comes out right the first time: do the work first, then one
+  tip, as the coaching reference describes.
+- **Off.** No cards, no challenges and no tips on how to ask. The three-part report
+  after each task stays, and so does the answer to a proposed change, because the
+  developer still directs the game.
 
 The mode changes how much is taught. It never changes the quality of the code or how
 plainly you speak.
@@ -342,12 +355,70 @@ is in a separate file, so nothing is lost.
 
 ## Changing the plan
 
-Ideas arrive while playing, and that is the best time for them. Treat a change as
-the same flow in miniature: a question or two if the idea is unclear, research only
-if it brings a new need, new or changed tasks each with model and effort, and a
-short confirmation before building. Then update `PLAN.md` and `progress.js` and add
-a log line. If the idea is big, offer to put it in "later" and finish the current
-stage first.
+Ideas arrive while playing, and that is the best time for them. The developer
+decides; your part is to make it an informed decision, the way a good colleague
+answers a designer. Read [references/coaching.md](references/coaching.md), then:
+
+1. Say the idea back in one sentence. If their words could mean more than one thing
+   ("più difficile", "più bello"), ask one question first and do the rest after the
+   answer.
+2. Explain what it means for the game, in three short looks: for the player, for
+   what is already built, and for the work: the tasks it adds and what they add to
+   the forecast. Take that number from the check script, run on the project's data
+   with the new tasks counted by model:
+   `node "${CLAUDE_SKILL_DIR}/scripts/check_progress.mjs" game-plan/progress.js --forecast sonnet=1`.
+   A change that adds no task leaves the forecast as it is: say so.
+3. Offer at most two improvements to the idea, each with its reason. If the idea is
+   good as it is, say so and say why; do not invent improvements.
+4. Let them choose: the idea as it is, with an improvement, or kept for later.
+
+After that it is the same flow in miniature: a question or two if something is
+still unclear, research only if the change brings a new need, new or changed tasks
+each with model and effort, and a short confirmation before building. Update
+`PLAN.md` and `progress.js` and add a log line. A tiny tweak (a colour, a number in
+`config.js`) gets one sentence, not the four steps. If the idea is big, offer to put
+it in "later" and finish the current stage first.
+
+## The tutorial
+
+A guided tour of what this skill can do, for someone meeting it for the first time.
+Offer it whenever the skill starts with no arguments, and run it when asked. Follow
+[references/tutorial.md](references/tutorial.md): six short steps, one per message,
+each ending with a choice to go on, jump to the end or stop. It builds nothing and
+writes nothing in the project. If a game idea comes up along the way, offer to leave
+the tour and start the plan: that is what the tour is for.
+
+## Optimising the plan after a stage
+
+The first plan is written before a line of code exists. After a stage there is
+evidence: how long tasks really took, which passed first time, what the review
+found, how the game feels to play. This pass turns that evidence into the next
+version of the plan. Run it between stages, never while a task is in flight. It
+touches only tasks that have not started.
+
+1. **Gather the evidence.** Run
+   `node "${CLAUDE_SKILL_DIR}/scripts/check_progress.mjs" game-plan/progress.js --evidence`:
+   it lists every finished task against the typical ranges, the open tasks, the
+   forecast, and what the measurements suggest. Add what no script knows: the review
+   report and the decisions taken on it, the notes on the tasks, and what the
+   developer said after playing. Keep the forecast it prints: it is the "before".
+2. **Rewrite what is left.** Read "Re-tuning after a stage" in the model guide. For
+   each open task decide: keep, change model or effort, merge, split, move, send to
+   "later", or add. Additions include tasks that optimise the game itself (speed,
+   download size, tidier code), each with a target that can be measured. Every
+   change names the evidence behind it. No evidence, no change: "the plan holds" is
+   a valid result, and saying so is better than inventing savings.
+3. **Show what changes.** Use the second-plan format in the plan-format reference:
+   what was learned, a table of changes with the reason for each, and the forecast
+   before and after, side by side.
+4. **Ask for approval** exactly as for the first plan: in plan mode through the plan
+   file and ExitPlanMode, otherwise in chat. Until then nothing is written.
+5. **Write it.** Update the stages in `PLAN.md` and add the version to its plan
+   history. Update `progress.js` (the update script adds, rewords and reassigns
+   open tasks, and refuses to touch finished ones), then
+   mark the new version with the script's `revise` command, run the check and
+   commit. Finished tasks and their ids never change; a new task gets a new id; a
+   merged task keeps the id of the first of the two.
 
 ## When something is not available
 
@@ -369,9 +440,12 @@ stage first.
 | [references/model-effort-guide.md](references/model-effort-guide.md) | Phase 4, and whenever a task fails or is added |
 | [references/plan-format.md](references/plan-format.md) | Phases 4 to 7: plan, `progress.js`, `CLAUDE.md` section, briefs, reports, concept cards |
 | [references/quality-bar.md](references/quality-bar.md) | Phase 6 (conventions) and phase 7 (definition of done, review) |
+| [references/coaching.md](references/coaching.md) | When the developer proposes a change, and for tips on how to ask (apprentice mode) |
+| [references/tutorial.md](references/tutorial.md) | When running the tutorial |
+| `manuale.html` | Never for instructions: it is the manual for people. Open it for them when they ask for the manual or for help |
 | `assets/dashboard.html` | Copied into the project in phase 6; never edited |
 | `assets/progress.example.js` | A complete example of the data file |
-| `scripts/check_progress.mjs` | After every change to `progress.js`; also prints where the project stands, what was spent and a forecast for what is left. With `--forecast` it forecasts a plan from task counts |
-| `scripts/update_progress.mjs` | To change a task's state, model or effort, the next step, the diary, apprentice mode |
+| `scripts/check_progress.mjs` | After every change to `progress.js`; also prints where the project stands, what was spent and a forecast for what is left. With `--forecast` and no file it forecasts a plan from task counts; with a file and `--forecast` it says what added tasks would cost; with `--evidence` it reports how the finished tasks went, for the optimisation pass |
+| `scripts/update_progress.mjs` | To change a task's state, model or effort, the next step, the diary, apprentice mode; to record a task's cost and attempts; to add tasks and mark a new plan version |
 | `scripts/serve_dashboard.mjs` | To show the dashboard in a preview pane that cannot read local files |
 | `scripts/npm_facts.mjs` | Phase 3: today's version, age, licence, site and Node support of each candidate library |

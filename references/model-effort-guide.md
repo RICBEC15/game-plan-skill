@@ -20,6 +20,7 @@ that is thin for no reason costs quality. Right-sizing serves both.
 7. Sanity checks on the whole plan
 8. Explaining the choice to the developer
 9. What a task costs
+10. Re-tuning after a stage
 
 ## 1. Split first
 
@@ -229,3 +230,34 @@ does, because every subagent first reads the project's rules and the code around
 change: the choice of model buys speed and care more than it saves tokens. And the
 count of tasks drives the cost more than their models, which is one more reason not
 to plan microscopic tasks.
+
+## 10. Re-tuning after a stage
+
+The first choice of model and effort was a prediction made with no evidence. After a
+stage the prediction can be checked. Use this table when optimising the plan; "of
+the same kind" means tasks alike in what they touch and in how hard they are, not
+merely tasks on the same model.
+
+| What the stage showed | For open tasks of the same kind |
+|---|---|
+| Passed at the first attempt, inside the typical time, nothing found in review | Keep. That is the plan working, not a reason to go lighter |
+| Two or more finished well under the typical time, with small changes | Merge neighbours that share files and model; or lower the effort one step |
+| Needed a second attempt, or the review found defects in it | One step more: effort first, then model |
+| Ran over the typical time, or touched far more files than its spec named | Split it until each part has one difficulty |
+| Its subagent reported a deviation or a surprise | Score the three questions again with the new fact. Change the spec before the model |
+| The review overturned an assumption | Rewrite the tasks that rest on it, then score them again |
+| Haiku made exact edits cleanly | Carve the mechanical parts out of sonnet tasks into one haiku task with an exact table |
+| A foundation held up through the stage | Tasks that only follow its pattern can go from opus to sonnet |
+
+Three limits keep the pass honest:
+
+- **Lower only on evidence from at least two tasks.** One easy task is luck.
+- **Never lighten a foundation, or the review of a stage that contains opus work.**
+  A second attempt costs more than the step that was saved.
+- **Do not chase tokens.** They differ little between models. The savings that are
+  real come from fewer tasks, from tasks that pass first time, and from finding a
+  wrong assumption before code is built on it.
+
+Write each change with its reason and its evidence ("T1.1, T1.3 and T1.4 passed at
+the first attempt in 4 to 7 minutes"). A change with no evidence behind it is a
+guess, and the first plan already was one.
