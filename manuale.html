@@ -489,15 +489,18 @@ details > :last-child { margin-bottom: 0; }
 
 <section class="card" id="installazione">
   <h2>Installazione</h2>
-  <ol>
-    <li>Estrai lo zip nella cartella delle skill di Claude Code, in modo che esista il file <code>game-plan/SKILL.md</code> al suo interno:
-      <ul>
-        <li>Windows: <code>%USERPROFILE%\.claude\skills\</code></li>
-        <li>macOS e Linux: <code>~/.claude/skills/</code></li>
-      </ul>
-    </li>
-    <li>Apri una nuova sessione di Claude Code: la skill compare come <code>/game-plan</code>.</li>
-  </ol>
+  <p>La skill va nella cartella delle skill di Claude Code, in modo che esista il file <code>~/.claude/skills/game-plan/SKILL.md</code>. Si installa da GitHub con <b>git</b>.</p>
+  <p><b>macOS e Linux</b> (Terminale):</p>
+  <pre><code>git clone https://github.com/RICBEC15/game-plan-skill.git ~/.claude/skills/game-plan</code></pre>
+  <p><b>Windows</b> (PowerShell):</p>
+  <pre><code>git clone https://github.com/RICBEC15/game-plan-skill.git "$env:USERPROFILE\.claude\skills\game-plan"</code></pre>
+  <p>Poi apri una <b>nuova</b> sessione di Claude Code: la skill compare come <code>/game-plan</code>.</p>
+  <ul>
+    <li><b>Solo per un progetto.</b> Per averla in un solo gioco invece che ovunque, clonala dentro la cartella del progetto: <code>git clone https://github.com/RICBEC15/game-plan-skill.git .claude/skills/game-plan</code></li>
+    <li><b>Aggiornare.</b> <code>git -C ~/.claude/skills/game-plan pull</code> (su Windows <code>git -C "$env:USERPROFILE\.claude\skills\game-plan" pull</code>), poi apri una nuova sessione.</li>
+    <li><b>Senza git.</b> Su GitHub scegli <b>Code → Download ZIP</b>, estrai lo zip e rinomina la cartella in <code>game-plan</code>, in modo che esista <code>~/.claude/skills/game-plan/SKILL.md</code> (su Windows <code>%USERPROFILE%\.claude\skills\game-plan\SKILL.md</code>).</li>
+    <li><b>Disinstallare.</b> Cancella la cartella <code>~/.claude/skills/game-plan</code>.</li>
+  </ul>
   <div class="table-wrap">
     <table>
       <thead><tr><th>Serve</th><th>Perché</th><th>Obbligatorio</th></tr></thead>
@@ -600,7 +603,7 @@ details > :last-child { margin-bottom: 0; }
 
   <details>
     <summary>La skill non parte, o il comando <code>/game-plan</code> non esiste</summary>
-    <p>Controlla che esista il file <code>game-plan/SKILL.md</code> dentro la cartella delle skill (vedi Installazione) e apri una <b>nuova</b> sessione: le skill vengono lette all'avvio. Se lo zip è stato estratto in una cartella in più (per esempio <code>skills/game-plan/game-plan/</code>), sposta il contenuto di un livello.</p>
+    <p>Controlla che esista il file <code>game-plan/SKILL.md</code> dentro la cartella delle skill (vedi Installazione) e apri una <b>nuova</b> sessione: le skill vengono lette all'avvio. Se la skill è finita in una cartella in più (per esempio <code>skills/game-plan/game-plan/</code>, oppure <code>skills/game-plan-skill-main/</code> dopo uno zip scaricato da GitHub), sposta il contenuto o rinomina la cartella in modo che il percorso sia <code>skills/game-plan/SKILL.md</code>.</p>
   </details>
 
   <details>
@@ -713,7 +716,7 @@ http://localhost:4778/dashboard.html?data=progress.example.js</code></pre>
     <li><b>Le catture dello schermo dentro l'app</b> possono mostrare un gioco spostato o tagliato anche quando è corretto. Per questo la skill cerca sempre una seconda prova prima di rimandare indietro una missione.</li>
     <li><b>Il motore fisico non si comporta sempre come ci si aspetta.</b> In una prova l'attrito non rallentava una biglia che rotola. La skill ora misura questi comportamenti prima di pianificarci sopra.</li>
   </ul>
-  <p class="meta">Questo manuale descrive la skill così com'è nello zip che lo contiene. Il file <code>README.md</code> ne è il riassunto.</p>
+  <p class="meta">Questo manuale descrive la skill così com'è nel repository <a href="https://github.com/RICBEC15/game-plan-skill">RICBEC15/game-plan-skill</a>. Il file <code>README.md</code> ne è il riassunto.</p>
 </section>
 
 </main>
